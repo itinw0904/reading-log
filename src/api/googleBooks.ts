@@ -3,6 +3,21 @@ import type { BookSummary } from "../types/book";
 const BASE_URL = "https://www.googleapis.com/books/v1/volumes";
 const API_KEY = import.meta.env.VITE_GOOGLE_BOOKS_API_KEY;
 
+interface VolumeItem {
+  id: string;
+  volumeInfo: {
+    title?: string;
+    authors?: string[];
+    imageLinks?: { thumbnail?: string };
+    description?: string;
+    pageCount?: number;
+    categories?: string[];
+  };
+}
+
+interface VolumesResponse {
+  items?: VolumeItem[];
+}
 
 export async function searchBooks(query: string): Promise<BookSummary[]> {
   const params = new URLSearchParams({ q: query, maxResults: "20" });
@@ -17,9 +32,9 @@ export async function searchBooks(query: string): Promise<BookSummary[]> {
     throw new Error(`搜尋失敗（${res.status}）`);
   }
 
-  const data = await res.json();
+  const data: VolumesResponse = await res.json();
 
-  return (data.items ?? []).map((item: any): BookSummary => ({
+  return (data.items ?? []).map((item): BookSummary => ({
     id: item.id,
     title: item.volumeInfo.title ?? "未知書名",
     authors: item.volumeInfo.authors ?? [],

@@ -18,3 +18,8 @@ export interface LibraryBook extends BookSummary {
   note?: string;
   tags: string[];
 }
+export const STATUS_LABELS: Record<ReadingStatus, string> = {
+  want: "想讀",
+  reading: "在讀",
+  done: "已讀",
+};

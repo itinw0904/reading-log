@@ -2,41 +2,46 @@ import { useEffect, useState } from "react";
 import { searchBooks } from "../api/googleBooks";
 import { useDebounce } from "../hooks/useDebounce";
 import BookCard from "../components/BookCard";
-import type { BookSummary } from "../types/book";
+import type { BookSummary, LibraryBook, ReadingStatus } from "../types/book";
 
-export default function SearchPage() {
+interface Props {
+  library: LibraryBook[];
+  onChangeStatus: (book: BookSummary, status: ReadingStatus) => void;
+}
+
+interface SearchResult {
+  query: string;
+  books: BookSummary[];
+  error: string | null;
+}
+
+export default function SearchPage({ library, onChangeStatus }: Props) {
   const [query, setQuery] = useState("");
-  const [books, setBooks] = useState<BookSummary[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<SearchResult | null>(null);
   const debouncedQuery = useDebounce(query.trim(), 500);
 
   useEffect(() => {
-    if (!debouncedQuery) {
-      setBooks([]);
-      setError(null);
-      return;
-    }
+    if (!debouncedQuery) return;
 
     let cancelled = false;
-    setLoading(true);
-    setError(null);
 
     searchBooks(debouncedQuery)
-      .then((result) => {
-        if (!cancelled) setBooks(result);
+      .then((books) => {
+        if (!cancelled) setResult({ query: debouncedQuery, books, error: null });
       })
       .catch((e: Error) => {
-        if (!cancelled) setError(e.message);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setResult({ query: debouncedQuery, books: [], error: e.message });
       });
 
     return () => {
       cancelled = true;
     };
   }, [debouncedQuery]);
+
+  const current = result && result.query === debouncedQuery ? result : null;
+  const loading = debouncedQuery !== "" && current === null;
+  const books = current?.books ?? [];
+  const error = current?.error ?? null;
 
   return (
     <main className="page">
@@ -51,13 +56,16 @@ export default function SearchPage() {
 
       {loading && <p>搜尋中…</p>}
       {error && <p role="alert">{error}</p>}
-      {!loading && !error && debouncedQuery && books.length === 0 && (
-        <p>找不到相關的書</p>
-      )}
+      {current && !error && books.length === 0 && <p>找不到相關的書</p>}
 
       <ul className="book-list">
         {books.map((book) => (
-          <BookCard key={book.id} book={book} />
+          <BookCard
+            key={book.id}
+            book={book}
+            status={library.find((b) => b.id === book.id)?.status}
+            onChangeStatus={(status) => onChangeStatus(book, status)}
+          />
         ))}
       </ul>
     </main>
