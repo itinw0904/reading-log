@@ -8,6 +8,7 @@ export interface BookSummary {
   description?: string;
   pageCount?: number;
   categories?: string[];
+  infoLink?: string;
 }
 
 export interface LibraryBook extends BookSummary {

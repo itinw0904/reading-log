@@ -47,5 +47,9 @@ export function useLibrary() {
     setLibrary((prev) => prev.filter((b) => b.id !== id));
   }, []);
 
-  return { library, setStatus, removeBook };
+  const updateNote = useCallback((id: string, note?: string) => {
+    setLibrary((prev) => prev.map((b) => (b.id === id ? { ...b, note } : b)));
+  }, []);
+
+  return { library, setStatus, removeBook, updateNote };
 }

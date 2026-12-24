@@ -12,6 +12,7 @@ interface VolumeItem {
     description?: string;
     pageCount?: number;
     categories?: string[];
+    infoLink?: string;
   };
 }
 
@@ -42,5 +43,6 @@ export async function searchBooks(query: string): Promise<BookSummary[]> {
     description: item.volumeInfo.description,
     pageCount: item.volumeInfo.pageCount,
     categories: item.volumeInfo.categories,
+    infoLink: item.volumeInfo.infoLink?.replace("http://", "https://"),
   }));
 }

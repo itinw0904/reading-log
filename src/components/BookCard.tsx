@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { STATUS_LABELS } from "../types/book";
 import type { BookSummary, ReadingStatus } from "../types/book";
 
@@ -6,9 +7,10 @@ interface Props {
   status?: ReadingStatus;
   onChangeStatus: (status: ReadingStatus) => void;
   onRemove?: () => void;
+  children?: ReactNode;
 }
 
-export default function BookCard({ book, status, onChangeStatus, onRemove }: Props) {
+export default function BookCard({ book, status, onChangeStatus, onRemove, children }: Props) {
   return (
     <li className="book-card">
       {book.thumbnail ? (
@@ -16,9 +18,14 @@ export default function BookCard({ book, status, onChangeStatus, onRemove }: Pro
       ) : (
         <div className="book-card__placeholder">無封面</div>
       )}
-      <div>
+      <div className="book-card__body">
         <h3>{book.title}</h3>
         <p>{book.authors.join("、") || "作者不詳"}</p>
+        {book.infoLink && (
+          <a href={book.infoLink} target="_blank" rel="noreferrer">
+            在 Google Books 查看
+          </a>
+        )}
         <div className="book-card__actions">
           <select
             value={status ?? ""}
@@ -42,6 +49,7 @@ export default function BookCard({ book, status, onChangeStatus, onRemove }: Pro
             </button>
           )}
         </div>
+        {children}
       </div>
     </li>
   );

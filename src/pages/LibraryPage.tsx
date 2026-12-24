@@ -1,5 +1,6 @@
 import { useState } from "react";
 import BookCard from "../components/BookCard";
+import ReviewEditor from "../components/ReviewEditor";
 import { STATUS_LABELS } from "../types/book";
 import type { BookSummary, LibraryBook, ReadingStatus } from "../types/book";
 
@@ -9,9 +10,10 @@ interface Props {
   library: LibraryBook[];
   onChangeStatus: (book: BookSummary, status: ReadingStatus) => void;
   onRemove: (id: string) => void;
+  onUpdateNote: (id: string, note?: string) => void;
 }
 
-export default function LibraryPage({ library, onChangeStatus, onRemove }: Props) {
+export default function LibraryPage({ library, onChangeStatus, onRemove, onUpdateNote }: Props) {
   const [filter, setFilter] = useState<Filter>("all");
   const books = filter === "all" ? library : library.filter((b) => b.status === filter);
 
@@ -42,7 +44,9 @@ export default function LibraryPage({ library, onChangeStatus, onRemove }: Props
             status={book.status}
             onChangeStatus={(status) => onChangeStatus(book, status)}
             onRemove={() => onRemove(book.id)}
-          />
+          >
+            <ReviewEditor book={book} onSave={(note) => onUpdateNote(book.id, note)} />
+          </BookCard>
         ))}
       </ul>
     </main>

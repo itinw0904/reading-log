@@ -97,3 +97,10 @@
   padding: 6px 10px;
   font-size: 14px;
 }
+
+.review { margin-top: 12px; }
+.review textarea { width: 100%; margin-top: 8px; padding: 8px; font: inherit; box-sizing: border-box; }
+.review__toggle { padding: 4px 10px; font-size: 13px; }
+.review__note { margin: 8px 0 0; font-size: 14px; white-space: pre-wrap; }
+.book-card a { font-size: 13px; }
+.footer { text-align: center; color: #888; font-size: 13px; padding: 24px 16px; }

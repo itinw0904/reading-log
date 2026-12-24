@@ -8,7 +8,7 @@ type Page = "search" | "library";
 
 export default function App() {
   const [page, setPage] = useState<Page>("search");
-  const { library, setStatus, removeBook } = useLibrary();
+  const { library, setStatus, removeBook, updateNote } = useLibrary();
 
   return (
     <>
@@ -24,8 +24,15 @@ export default function App() {
       {page === "search" ? (
         <SearchPage library={library} onChangeStatus={setStatus} />
       ) : (
-        <LibraryPage library={library} onChangeStatus={setStatus} onRemove={removeBook} />
+        <LibraryPage
+          library={library}
+          onChangeStatus={setStatus}
+          onRemove={removeBook}
+          onUpdateNote={updateNote}
+        />
       )}
+
+      <footer className="footer">書籍資料來源：Google Books</footer>
     </>
   );
 }
