@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import type { ReactNode } from "react";
 import { STATUS_LABELS } from "../types/book";
+import { plainText, restoreBreaks } from "../utils/text";
 import type { BookSummary, ReadingStatus } from "../types/book";
 
 function languageName(code: string): string {
@@ -20,6 +21,8 @@ interface Props {
 }
 
 export default function BookCard({ book, status, onChangeStatus, onRemove, children }: Props) {
+  const plainIntro = book.description ? plainText(book.description) : "";
+  const intro = book.infoLink ? restoreBreaks(plainIntro) : plainIntro;
   const infoRows = [
     ["出版者", book.publisher],
     ["出版日期", book.publishedDate],
@@ -68,17 +71,26 @@ export default function BookCard({ book, status, onChangeStatus, onRemove, child
             </button>
           )}
         </div>
-        {infoRows.length > 0 && (
+        {(intro || infoRows.length > 0) && (
           <details className="book-info">
             <summary>書籍資訊</summary>
-            <dl>
-              {infoRows.map(([label, value]) => (
-                <Fragment key={label}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </Fragment>
-              ))}
-            </dl>
+            {intro && (
+              <section className="book-info__intro">
+                <h4>書籍介紹</h4>
+                <p>{intro}</p>
+                {book.infoLink && <small>介紹資料來源：Google Books</small>}
+              </section>
+            )}
+            {infoRows.length > 0 && (
+              <dl>
+                {infoRows.map(([label, value]) => (
+                  <Fragment key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </Fragment>
+                ))}
+              </dl>
+            )}
           </details>
         )}
         {children}

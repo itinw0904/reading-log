@@ -15,6 +15,7 @@ interface FormState {
   publisher: string;
   publishedDate: string;
   isbn: string;
+  description: string;
   thumbnail: string;
   category: string;
   status: ReadingStatus;
@@ -27,6 +28,7 @@ const EMPTY: FormState = {
   publisher: "",
   publishedDate: "",
   isbn: "",
+  description: "",
   thumbnail: "",
   category: "",
   status: "want",
@@ -79,6 +81,7 @@ export default function ManualBookForm({ onAdd }: Props) {
       publisher: form.publisher.trim() || undefined,
       publishedDate: form.publishedDate.trim() || undefined,
       isbn: form.isbn.trim() || undefined,
+      description: form.description.trim() || undefined,
     };
 
     onAdd(book, form.status);
@@ -121,6 +124,14 @@ export default function ManualBookForm({ onAdd }: Props) {
       <label>
         ISBN
         <input value={form.isbn} onChange={(e) => set("isbn", e.target.value)} />
+      </label>
+      <label>
+        書籍介紹（選填）
+        <textarea
+          rows={4}
+          value={form.description}
+          onChange={(e) => set("description", e.target.value)}
+        />
       </label>
       <label>
         封面網址（選填）
