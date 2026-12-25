@@ -9,7 +9,8 @@ type Page = "search" | "library" | "stats";
 
 export default function App() {
   const [page, setPage] = useState<Page>("search");
-  const { library, setStatus, removeBook, updateNote, setFinishedAt } = useLibrary();
+  const { library, setStatus, removeBook, updateNote, setFinishedAt, importBooks } =
+    useLibrary();
 
   return (
     <>
@@ -33,6 +34,7 @@ export default function App() {
           onRemove={removeBook}
           onUpdateNote={updateNote}
           onUpdateFinishedAt={setFinishedAt}
+          onImport={importBooks}
         />
       )}
       {page === "stats" && <StatsPage library={library} />}

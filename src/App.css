@@ -548,3 +548,40 @@
 .empty p {
   margin: 0;
 }
+
+/* ---------- 備份 ---------- */
+.backup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.backup > button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--indigo);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.backup > button:disabled {
+  color: var(--soft);
+  opacity: 0.5;
+  cursor: default;
+}
+
+.backup__msg {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--soft);
+}
+
+.backup__msg--error {
+  color: var(--accent);
+}

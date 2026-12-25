@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import type { ChangeEvent } from "react";
 import BookCard from "../components/BookCard";
 import FinishedDate from "../components/FinishedDate";
 import EmptyState from "../components/EmptyState";
@@ -6,6 +7,7 @@ import PageTitle from "../components/PageTitle";
 import ReviewEditor from "../components/ReviewEditor";
 import twoBooks from "../assets/two-books.png";
 import openBookYellow from "../assets/open-book-yellow.png";
+import { downloadBackup, parseBackup } from "../utils/backup";
 import { STATUS_LABELS } from "../types/book";
 import type { BookSummary, LibraryBook, ReadingStatus } from "../types/book";
 
@@ -17,6 +19,7 @@ interface Props {
   onRemove: (id: string) => void;
   onUpdateNote: (id: string, note?: string) => void;
   onUpdateFinishedAt: (id: string, finishedAt: string) => void;
+  onImport: (books: LibraryBook[]) => void;
 }
 
 export default function LibraryPage({
@@ -25,9 +28,30 @@ export default function LibraryPage({
   onRemove,
   onUpdateNote,
   onUpdateFinishedAt,
+  onImport,
 }: Props) {
   const [filter, setFilter] = useState<Filter>("all");
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [backupMsg, setBackupMsg] = useState<{ text: string; error: boolean } | null>(null);
   const books = filter === "all" ? library : library.filter((b) => b.status === filter);
+
+  async function handleFile(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const imported = parseBackup(await file.text());
+      const ids = new Set(library.map((b) => b.id));
+      const added = imported.filter((b) => !ids.has(b.id)).length;
+      onImport(imported);
+      setBackupMsg({
+        text: `匯入完成：新增 ${added} 本，${imported.length - added} 本已在書單中而略過。`,
+        error: false,
+      });
+    } catch (err) {
+      setBackupMsg({ text: err instanceof Error ? err.message : "匯入失敗", error: true });
+    }
+  }
 
   return (
     <main className="page">
@@ -69,6 +93,27 @@ export default function LibraryPage({
           </BookCard>
         ))}
       </ul>
+
+      <section className="backup">
+        <button type="button" disabled={library.length === 0} onClick={() => downloadBackup(library)}>
+          匯出備份
+        </button>
+        <button type="button" onClick={() => fileRef.current?.click()}>
+          匯入備份
+        </button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={handleFile}
+        />
+        {backupMsg && (
+          <p role="status" className={backupMsg.error ? "backup__msg backup__msg--error" : "backup__msg"}>
+            {backupMsg.text}
+          </p>
+        )}
+      </section>
     </main>
   );
 }

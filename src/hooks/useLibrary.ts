@@ -55,5 +55,14 @@ export function useLibrary() {
     setLibrary((prev) => prev.map((b) => (b.id === id ? { ...b, finishedAt } : b)));
   }, []);
 
-  return { library, setStatus, removeBook, updateNote, setFinishedAt };
+  /** 合併匯入的書；id 已存在的書保留目前的內容，不覆蓋。 */
+  const importBooks = useCallback((books: LibraryBook[]) => {
+    setLibrary((prev) => {
+      const ids = new Set(prev.map((b) => b.id));
+      const fresh = books.filter((b) => !ids.has(b.id));
+      return fresh.length > 0 ? [...prev, ...fresh] : prev;
+    });
+  }, []);
+
+  return { library, setStatus, removeBook, updateNote, setFinishedAt, importBooks };
 }
