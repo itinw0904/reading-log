@@ -60,3 +60,6 @@ export function categoryLabel(raw: string): string {
   const top = raw.split("/")[0].trim();
   return CATEGORY_ZH[top] ?? top;
 }
+
+/** 手動新增時可選的中文分類。 */
+export const CATEGORY_OPTIONS: string[] = Object.values(CATEGORY_ZH);

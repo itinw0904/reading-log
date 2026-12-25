@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { searchBooks } from "../api/googleBooks";
 import { useDebounce } from "../hooks/useDebounce";
 import BookCard from "../components/BookCard";
+import ManualBookForm from "../components/ManualBookForm";
 import type { BookSummary, LibraryBook, ReadingStatus } from "../types/book";
 
 interface Props {
@@ -18,6 +19,7 @@ interface SearchResult {
 export default function SearchPage({ library, onChangeStatus }: Props) {
   const [query, setQuery] = useState("");
   const [result, setResult] = useState<SearchResult | null>(null);
+  const [showForm, setShowForm] = useState(false);
   const debouncedQuery = useDebounce(query.trim(), 500);
 
   useEffect(() => {
@@ -53,6 +55,16 @@ export default function SearchPage({ library, onChangeStatus }: Props) {
         placeholder="搜尋書名或作者"
         aria-label="搜尋書籍"
       />
+
+      <button
+        type="button"
+        className="manual-toggle"
+        aria-expanded={showForm}
+        onClick={() => setShowForm((v) => !v)}
+      >
+        {showForm ? "收起手動新增" : "找不到書？手動新增"}
+      </button>
+      {showForm && <ManualBookForm onAdd={onChangeStatus} />}
 
       {loading && <p>搜尋中…</p>}
       {error && <p role="alert">{error}</p>}

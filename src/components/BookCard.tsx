@@ -38,6 +38,7 @@ export default function BookCard({ book, status, onChangeStatus, onRemove, child
       )}
       <div className="book-card__body">
         <h3>{book.title}</h3>
+        {book.id.startsWith("manual-") && <span className="book-card__tag">手動新增</span>}
         <p>{book.authors.join("、") || "作者不詳"}</p>
         {book.infoLink && (
           <a href={book.infoLink} target="_blank" rel="noreferrer">
