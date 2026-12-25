@@ -77,10 +77,16 @@ export default function StatsPage({ library }: Props) {
       <section className="chart-block">
         <h2>分類占比</h2>
         <p className="chart-range">書櫃中全部 {library.length} 本書</p>
-        <div className="chart">
+        <div className="chart chart--pie">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
-              <Pie data={categories} dataKey="value" nameKey="name" outerRadius={90}>
+              <Pie
+                data={categories}
+                dataKey="value"
+                nameKey="name"
+                cy="42%"
+                outerRadius="70%"
+              >
                 {categories.map((_, i) => (
                   <Cell key={i} fill={COLORS[i % COLORS.length]} />
                 ))}

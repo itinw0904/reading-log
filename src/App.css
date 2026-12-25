@@ -447,6 +447,10 @@
   height: 260px;
 }
 
+.chart--pie {
+  height: 340px;
+}
+
 .chart-range {
   margin: 0 0 8px;
   font-size: 13px;
@@ -524,6 +528,10 @@
 
   .chart {
     height: 220px;
+  }
+
+  .chart--pie {
+    height: 320px;
   }
 }
 
