@@ -116,3 +116,4 @@
 .book-info dl { margin: 6px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; }
 .book-info dt { color: #666; }
 .book-info dd { margin: 0; }
+.chart-range { margin: 0 0 8px; font-size: 13px; color: #666; }
