@@ -36,6 +36,7 @@
 - **閱讀統計**：
   - 月份長條圖：選擇年份後顯示 1 到 12 月各讀完幾本。
   - 類型圓餅圖：以書單中所有書籍計算，類型已轉為中文。
+- **雲端同步**：用 Google 帳號登入後，書單會自動同步到雲端，換手機或電腦登入同一個帳號就能看到。不登入也能完整使用，資料存在瀏覽器裡。
 - **備份與還原**：書單頁可匯出成 JSON 檔，也能匯入備份檔（合併進現有書單，已存在的書不覆蓋，格式不對會顯示錯誤訊息），換裝置時不會丟資料。
 - **響應式版面**：書單是格狀排列，會依螢幕寬度調整欄數（手機 2 欄、平板 3 欄、桌機自動填滿）。
 
@@ -47,7 +48,8 @@
 | 建置 | Vite |
 | 圖表 | Recharts |
 | 資料來源 | Google Books API |
-| 資料儲存 | 瀏覽器 LocalStorage |
+| 資料儲存 | 瀏覽器 LocalStorage（本機優先）＋ Supabase（Postgres） |
+| 登入 | Supabase Auth ＋ Google OAuth |
 | 部署 | Vercel（推到 main 後自動部署） |
 | 程式碼檢查 | ESLint、`tsc` 型別檢查 |
 
@@ -55,14 +57,16 @@
 
 - **狀態集中管理**：書單資料由 `useLibrary` hook 統一管理（加入、改狀態、移除、更新心得與完讀日期），各頁面只接收資料和操作函式，資料同時寫入 LocalStorage。
 - **處理 API 的資料落差**：Google Books 對中文書的介紹是壓平成一行的純文字，所以寫了 `restoreBreaks` 用規則把段落還原成較易讀的樣子（屬於近似處理）；類型是英文分類，另外做了中文對照表，沒對到的保留原文。
-- **匯入時驗證資料**：備份檔是使用者提供的外部輸入，所以匯入前會檢查必要欄位與狀態值、只保留已知欄位，格式不對就整份拒絕，不會污染現有書單（見 `utils/backup.ts`）。
+- **本機優先的雲端同步**：畫面永遠讀寫 LocalStorage，同步由 `useCloudSync` 在背後處理。書單變動時，和上次同步的內容比對，只上傳有差異的書、刪除被移除的書；回到分頁時重新拉取，讓另一台裝置的修改出現。帳號第一次在某台裝置登入時，本機與雲端合併，之後以雲端為準。
+- **資料權限**：每一列資料都帶 `user_id`，用 Postgres 的 Row Level Security 限制每個人只能讀寫自己的書單，規則寫在 `supabase/schema.sql`。前端只放可公開的 publishable key。
+- **匯入時驗證資料**：備份檔和雲端資料都是外部輸入，所以載入前會檢查必要欄位與狀態值、只保留已知欄位，格式不對的書會被丟掉，不會污染現有書單（見 `utils/backup.ts`）。
 - **資料來源標示**：API 取得的書籍資訊會標示「Google Books」並附連結，符合 Google 的使用規範。
-- **API 金鑰不進版控**：金鑰放在環境變數，不會寫進程式碼，也不會被 commit。
+- **金鑰不進版控**：金鑰與網址放在環境變數（見 `.env.example`），不會寫進程式碼，也不會被 commit。
 - **元件拆分**：`BookCard`、`ReviewEditor`、`FinishedDate`、`ManualBookForm`、`PageTitle`、`EmptyState` 各管一件事；統計用的計算（`utils/stats.ts`）與畫面分開，方便單獨測試。
 
 ## 在本機執行
 
-需要 Node.js 與一組 [Google Books API 金鑰](https://developers.google.com/books/docs/v1/using#APIKey)。
+需要 Node.js 與一組 [Google Books API 金鑰](https://developers.google.com/books/docs/v1/using#APIKey)。雲端同步是選用功能，沒有設定 Supabase 時，App 仍可只用本機儲存運作。
 
 ```bash
 git clone https://github.com/itinw0904/reading-log.git
@@ -70,10 +74,13 @@ cd reading-log
 npm install
 ```
 
-在專案根目錄建立 `.env.local`，填入自己的金鑰：
+複製 `.env.example` 成 `.env.local`，填入自己的值：
 
 ```
 VITE_GOOGLE_BOOKS_API_KEY=你的金鑰
+# 以下兩項是雲端同步用，可不填
+VITE_SUPABASE_URL=https://你的專案.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 ```
 
 啟動開發伺服器：
@@ -89,22 +96,35 @@ npm run build   # 型別檢查並打包
 npm run lint    # ESLint
 ```
 
+### 設定雲端同步（選用）
+
+1. 在 [Supabase](https://supabase.com/) 建立專案，到 SQL Editor 執行 `supabase/schema.sql` 建立資料表與權限規則。
+2. 到 Project Settings → API Keys，複製 Project URL 與 publishable key，填進 `.env.local`。
+3. 在 Google Cloud 建立 OAuth 用戶端（網頁應用程式），重新導向 URI 填 `https://你的專案.supabase.co/auth/v1/callback`。
+4. 在 Supabase 的 Authentication → Providers 開啟 Google，貼上用戶端 ID 與密鑰。
+5. 在 Authentication → URL Configuration 設定 Site URL，並在 Redirect URLs 加入 `http://localhost:5173/**` 與上線網址。
+
 ## 專案結構
 
 ```
 src/
 ├── api/          Google Books API 呼叫與欄位整理
+├── lib/          Supabase 連線
 ├── components/   書卡、心得編輯、完讀日期、手動新增表單等元件
-├── hooks/        useLibrary（書單狀態）、useDebounce
+├── hooks/        useLibrary（書單狀態）、useCloudSync（雲端同步）、useAuth（登入）、useDebounce
 ├── pages/        搜尋、書單、統計三個頁面
 ├── types/        書籍與閱讀狀態的型別
 ├── utils/        統計計算、類型中文對照、文字處理、日期轉換、備份匯出入
 └── assets/       書邊小調的手繪插圖
+supabase/
+└── schema.sql    雲端資料表與權限規則
 ```
 
 ## 已知限制與之後想做的
 
-- 資料只存在使用者自己的瀏覽器，換裝置要靠手動匯出入備份，不會自動同步。之後想做帳號登入與雲端同步。
+- Google 登入目前是測試模式，只有名單內的帳號能登入（刻意不公開，避免收集陌生人的資料）。要體驗同步功能，需要先把 Gmail 加進測試使用者。
+- 同步的衝突處理很簡單：以書為單位，同一本書以雲端為準，沒有逐欄位合併。如果在離線時修改、之後又在另一台裝置改同一本書，後同步的會蓋掉先同步的。
+- 不登入時資料只存在瀏覽器，換裝置要靠 JSON 匯出入備份。
 - 書籍介紹的換行是推測還原的，不一定和原書一致。
 - 想加入 ISBN 搜尋，以及台灣出版資料來源，補足 Google Books 對中文書資料不完整的部分。
 
