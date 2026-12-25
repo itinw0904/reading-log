@@ -4,6 +4,24 @@
 
 **線上版：** https://reading-log-navy.vercel.app/
 
+## 畫面
+
+**書單**（格狀排列，可依狀態篩選）
+
+![書單頁](docs/library.jpg)
+
+**閱讀統計**（每月讀完幾本、分類占比）
+
+![統計頁](docs/stats.jpg)
+
+**書籍資訊視窗**（固定高度，內容在視窗內捲動）
+
+![書籍資訊視窗](docs/book-info.jpg)
+
+**搜尋**
+
+![搜尋頁](docs/search.jpg)
+
 ## 功能
 
 - **搜尋書籍**：串接 Google Books API，輸入書名或作者即可搜尋（含防抖，避免每打一個字就送一次請求）。
