@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { STATUS_LABELS } from "../types/book";
 import { plainText, restoreBreaks } from "../utils/text";
 import type { BookSummary, ReadingStatus } from "../types/book";
+import { cleanCover } from "../utils/cover";
 
 function languageName(code: string): string {
   try {
@@ -36,7 +37,7 @@ export default function BookCard({ book, status, onChangeStatus, onRemove, child
   return (
     <li className="book-card">
       {book.thumbnail ? (
-        <img src={book.thumbnail} alt={`${book.title} 封面`} />
+        <img src={cleanCover(book.thumbnail)} alt={`${book.title} 封面`} />
       ) : (
         <div className="book-card__placeholder">無封面</div>
       )}

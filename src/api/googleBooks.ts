@@ -1,4 +1,5 @@
 import type { BookSummary } from "../types/book";
+import { cleanCover } from "../utils/cover";
 
 const BASE_URL = "https://www.googleapis.com/books/v1/volumes";
 const API_KEY = import.meta.env.VITE_GOOGLE_BOOKS_API_KEY;
@@ -50,7 +51,7 @@ export async function searchBooks(query: string): Promise<BookSummary[]> {
     id: item.id,
     title: item.volumeInfo.title ?? "未知書名",
     authors: item.volumeInfo.authors ?? [],
-    thumbnail: item.volumeInfo.imageLinks?.thumbnail?.replace("http://", "https://"),
+    thumbnail: item.volumeInfo.imageLinks?.thumbnail && cleanCover(item.volumeInfo.imageLinks.thumbnail),
     description: item.volumeInfo.description,
     pageCount: item.volumeInfo.pageCount,
     categories: item.volumeInfo.categories,
