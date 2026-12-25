@@ -52,6 +52,7 @@
 | 登入 | Supabase Auth ＋ Google OAuth |
 | 部署 | Vercel（推到 main 後自動部署） |
 | 程式碼檢查 | ESLint、`tsc` 型別檢查 |
+| 測試與 CI | Vitest（31 個單元測試）、GitHub Actions |
 
 ## 設計上的幾個選擇
 
@@ -94,6 +95,7 @@ npm run dev
 ```bash
 npm run build   # 型別檢查並打包
 npm run lint    # ESLint
+npm test        # 單元測試（Vitest）
 ```
 
 ### 設定雲端同步（選用）
@@ -103,6 +105,10 @@ npm run lint    # ESLint
 3. 在 Google Cloud 建立 OAuth 用戶端（網頁應用程式），重新導向 URI 填 `https://你的專案.supabase.co/auth/v1/callback`。
 4. 在 Supabase 的 Authentication → Providers 開啟 Google，貼上用戶端 ID 與密鑰。
 5. 在 Authentication → URL Configuration 設定 Site URL，並在 Redirect URLs 加入 `http://localhost:5173/**` 與上線網址。
+
+## 測試與 CI
+
+純函式的商業邏輯（月份與分類統計、備份檔的解析與驗證、封面網址清理、日期轉換、簡介文字處理）都有單元測試，包含格式錯誤與邊界情況。每次 push 到 main 或開 PR，GitHub Actions 會依序跑 ESLint、型別檢查、測試和打包，任何一步失敗都會亮紅燈。
 
 ## 專案結構
 
@@ -114,7 +120,7 @@ src/
 ├── hooks/        useLibrary（書單狀態）、useCloudSync（雲端同步）、useAuth（登入）、useDebounce
 ├── pages/        搜尋、書單、統計三個頁面
 ├── types/        書籍與閱讀狀態的型別
-├── utils/        統計計算、類型中文對照、文字處理、日期轉換、備份匯出入
+├── utils/        統計計算、類型中文對照、文字處理、日期轉換、備份匯出入（旁邊的 *.test.ts 是對應的單元測試）
 └── assets/       書邊小調的手繪插圖
 supabase/
 └── schema.sql    雲端資料表與權限規則
