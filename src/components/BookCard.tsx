@@ -11,6 +11,8 @@ interface Props {
 }
 
 export default function BookCard({ book, status, onChangeStatus, onRemove, children }: Props) {
+  const hasInfo = Boolean(book.pageCount) || Boolean(book.categories?.length);
+
   return (
     <li className="book-card">
       {book.thumbnail ? (
@@ -49,6 +51,25 @@ export default function BookCard({ book, status, onChangeStatus, onRemove, child
             </button>
           )}
         </div>
+        {hasInfo && (
+          <details className="book-info">
+            <summary>書籍資訊</summary>
+            <dl>
+              {book.pageCount ? (
+                <>
+                  <dt>頁數</dt>
+                  <dd>{book.pageCount}</dd>
+                </>
+              ) : null}
+              {book.categories?.length ? (
+                <>
+                  <dt>分類</dt>
+                  <dd>{book.categories.join("、")}</dd>
+                </>
+              ) : null}
+            </dl>
+          </details>
+        )}
         {children}
       </div>
     </li>
