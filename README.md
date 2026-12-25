@@ -1,5 +1,7 @@
 # 讀書紀錄 Reading Log
 
+[![CI](https://github.com/itinw0904/reading-log/actions/workflows/ci.yml/badge.svg)](https://github.com/itinw0904/reading-log/actions/workflows/ci.yml)
+
 搜尋書籍、整理自己的書單、寫下心得，並用圖表看看自己讀了什麼。介面參考我自己的 Podcast 網站「書邊小調」，插圖也是自己的手繪素材。
 
 **線上版：** https://reading-log-navy.vercel.app/
