@@ -11,26 +11,35 @@ export interface CategoryCount {
   value: number;
 }
 
-function monthKey(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+function monthKey(year: number, month: number): string {
+  return `${year}-${String(month).padStart(2, "0")}`;
 }
 
-/** 以 center 所在月份為中心，前後各 range 個月（含沒有書的月份，補 0）。 */
-export function monthlyDone(
-  library: LibraryBook[],
-  center: Date = new Date(),
-  range = 3
-): MonthCount[] {
+/** 指定年份 1～12 月，每月讀完幾本（沒有書的月份補 0）。 */
+export function monthlyDone(library: LibraryBook[], year: number): MonthCount[] {
   const counts = new Map<string, number>();
-  for (let i = -range; i <= range; i++) {
-    counts.set(monthKey(new Date(center.getFullYear(), center.getMonth() + i, 1)), 0);
-  }
+  for (let m = 1; m <= 12; m++) counts.set(monthKey(year, m), 0);
+
   for (const b of library) {
     if (b.status !== "done" || !b.finishedAt) continue;
-    const key = monthKey(new Date(b.finishedAt));
+    const d = new Date(b.finishedAt);
+    const key = monthKey(d.getFullYear(), d.getMonth() + 1);
     if (counts.has(key)) counts.set(key, (counts.get(key) ?? 0) + 1);
   }
   return [...counts.entries()].map(([month, count]) => ({ month, count }));
+}
+
+/** 可選的年份：從最早讀完的那年到今年，新的在前（至少有今年）。 */
+export function doneYears(library: LibraryBook[], now: Date = new Date()): number[] {
+  const thisYear = now.getFullYear();
+  let earliest = thisYear;
+  for (const b of library) {
+    if (b.status !== "done" || !b.finishedAt) continue;
+    earliest = Math.min(earliest, new Date(b.finishedAt).getFullYear());
+  }
+  const years: number[] = [];
+  for (let y = thisYear; y >= earliest; y--) years.push(y);
+  return years;
 }
 
 export function categoryShare(library: LibraryBook[]): CategoryCount[] {

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   Bar,
   BarChart,
@@ -11,7 +12,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { categoryShare, monthlyDone } from "../utils/stats";
+import { categoryShare, doneYears, monthlyDone } from "../utils/stats";
 import type { LibraryBook } from "../types/book";
 
 const COLORS = ["#4f46e5", "#0ea5e9", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6"];
@@ -21,6 +22,8 @@ interface Props {
 }
 
 export default function StatsPage({ library }: Props) {
+  const [year, setYear] = useState(() => new Date().getFullYear());
+
   if (library.length === 0) {
     return (
       <main className="page">
@@ -30,7 +33,10 @@ export default function StatsPage({ library }: Props) {
     );
   }
 
-  const months = monthlyDone(library);
+  const years = doneYears(library);
+  const selectedYear = years.includes(year) ? year : years[0];
+  const months = monthlyDone(library, selectedYear);
+  const yearTotal = months.reduce((sum, m) => sum + m.count, 0);
   const categories = categoryShare(library);
 
   return (
@@ -39,21 +45,29 @@ export default function StatsPage({ library }: Props) {
 
       <section className="chart-block">
         <h2>每月讀完幾本</h2>
-        <p className="chart-range">
-          {months[0].month} ～ {months[months.length - 1].month}（本月前後三個月）
-        </p>
+        <label className="year-picker">
+          年份
+          <select value={selectedYear} onChange={(e) => setYear(Number(e.target.value))}>
+            {years.map((y) => (
+              <option key={y} value={y}>
+                {y} 年
+              </option>
+            ))}
+          </select>
+        </label>
+        <p className="chart-range">{selectedYear} 年共讀完 {yearTotal} 本</p>
         <div className="chart">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={months}>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="month" />
+              <XAxis dataKey="month" tickFormatter={(m: string) => `${Number(m.slice(5))}月`} />
               <YAxis allowDecimals={false} />
               <Tooltip />
               <Bar dataKey="count" name="本數" fill="#4f46e5" />
             </BarChart>
           </ResponsiveContainer>
         </div>
-        {months.every((m) => m.count === 0) && <p>這段期間還沒有讀完的書。</p>}
+        {yearTotal === 0 && <p>這一年還沒有讀完的書。</p>}
       </section>
 
       <section className="chart-block">

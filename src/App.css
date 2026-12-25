@@ -130,3 +130,7 @@
 .book-info__intro h4 { margin: 0 0 4px; font-size: 13px; color: #666; font-weight: 600; }
 .book-info__intro p { margin: 0; white-space: pre-wrap; line-height: 1.6; overflow-wrap: anywhere; }
 .book-info__intro small { display: block; margin-top: 4px; color: #888; }
+.finished-date { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; color: #555; }
+.finished-date input { padding: 4px 6px; font: inherit; font-size: 14px; }
+.year-picker { display: inline-flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 13px; color: #555; }
+.year-picker select { padding: 4px 6px; font: inherit; font-size: 14px; }

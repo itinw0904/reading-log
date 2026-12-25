@@ -1,5 +1,6 @@
 import { useState } from "react";
 import BookCard from "../components/BookCard";
+import FinishedDate from "../components/FinishedDate";
 import ReviewEditor from "../components/ReviewEditor";
 import { STATUS_LABELS } from "../types/book";
 import type { BookSummary, LibraryBook, ReadingStatus } from "../types/book";
@@ -11,9 +12,16 @@ interface Props {
   onChangeStatus: (book: BookSummary, status: ReadingStatus) => void;
   onRemove: (id: string) => void;
   onUpdateNote: (id: string, note?: string) => void;
+  onUpdateFinishedAt: (id: string, finishedAt: string) => void;
 }
 
-export default function LibraryPage({ library, onChangeStatus, onRemove, onUpdateNote }: Props) {
+export default function LibraryPage({
+  library,
+  onChangeStatus,
+  onRemove,
+  onUpdateNote,
+  onUpdateFinishedAt,
+}: Props) {
   const [filter, setFilter] = useState<Filter>("all");
   const books = filter === "all" ? library : library.filter((b) => b.status === filter);
 
@@ -45,6 +53,12 @@ export default function LibraryPage({ library, onChangeStatus, onRemove, onUpdat
             onChangeStatus={(status) => onChangeStatus(book, status)}
             onRemove={() => onRemove(book.id)}
           >
+            {book.status === "done" && (
+              <FinishedDate
+                finishedAt={book.finishedAt}
+                onChange={(iso) => onUpdateFinishedAt(book.id, iso)}
+              />
+            )}
             <ReviewEditor book={book} onSave={(note) => onUpdateNote(book.id, note)} />
           </BookCard>
         ))}
