@@ -1,6 +1,15 @@
+import { Fragment } from "react";
 import type { ReactNode } from "react";
 import { STATUS_LABELS } from "../types/book";
 import type { BookSummary, ReadingStatus } from "../types/book";
+
+function languageName(code: string): string {
+  try {
+    return new Intl.DisplayNames(["zh-TW"], { type: "language" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
 
 interface Props {
   book: BookSummary;
@@ -11,7 +20,14 @@ interface Props {
 }
 
 export default function BookCard({ book, status, onChangeStatus, onRemove, children }: Props) {
-  const hasInfo = Boolean(book.pageCount) || Boolean(book.categories?.length);
+  const infoRows = [
+    ["出版者", book.publisher],
+    ["出版日期", book.publishedDate],
+    ["頁數", book.pageCount ? String(book.pageCount) : undefined],
+    ["語言", book.language ? languageName(book.language) : undefined],
+    ["ISBN", book.isbn],
+    ["類型", book.categories?.length ? book.categories.join(" / ") : undefined],
+  ].filter((row): row is [string, string] => Boolean(row[1]));
 
   return (
     <li className="book-card">
@@ -51,22 +67,16 @@ export default function BookCard({ book, status, onChangeStatus, onRemove, child
             </button>
           )}
         </div>
-        {hasInfo && (
+        {infoRows.length > 0 && (
           <details className="book-info">
             <summary>書籍資訊</summary>
             <dl>
-              {book.pageCount ? (
-                <>
-                  <dt>頁數</dt>
-                  <dd>{book.pageCount}</dd>
-                </>
-              ) : null}
-              {book.categories?.length ? (
-                <>
-                  <dt>分類</dt>
-                  <dd>{book.categories.join("、")}</dd>
-                </>
-              ) : null}
+              {infoRows.map(([label, value]) => (
+                <Fragment key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </Fragment>
+              ))}
             </dl>
           </details>
         )}

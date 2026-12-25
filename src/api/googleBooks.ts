@@ -13,11 +13,22 @@ interface VolumeItem {
     pageCount?: number;
     categories?: string[];
     infoLink?: string;
+    publisher?: string;
+    publishedDate?: string;
+    language?: string;
+    industryIdentifiers?: { type: string; identifier: string }[];
   };
 }
 
 interface VolumesResponse {
   items?: VolumeItem[];
+}
+
+function pickIsbn(ids?: { type: string; identifier: string }[]): string | undefined {
+  return (
+    ids?.find((i) => i.type === "ISBN_13")?.identifier ??
+    ids?.find((i) => i.type === "ISBN_10")?.identifier
+  );
 }
 
 export async function searchBooks(query: string): Promise<BookSummary[]> {
@@ -44,5 +55,9 @@ export async function searchBooks(query: string): Promise<BookSummary[]> {
     pageCount: item.volumeInfo.pageCount,
     categories: item.volumeInfo.categories,
     infoLink: item.volumeInfo.infoLink?.replace("http://", "https://"),
+    publisher: item.volumeInfo.publisher,
+    publishedDate: item.volumeInfo.publishedDate,
+    language: item.volumeInfo.language,
+    isbn: pickIsbn(item.volumeInfo.industryIdentifiers),
   }));
 }
