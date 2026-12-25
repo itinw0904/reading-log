@@ -22,6 +22,10 @@
 
 ![搜尋頁](docs/search.jpg)
 
+**手機版**（響應式版面）
+
+<img src="docs/mobile.jpg" alt="手機版書單" width="300">
+
 ## 功能
 
 - **搜尋書籍**：串接 Google Books API，輸入書名或作者即可搜尋（含防抖，避免每打一個字就送一次請求）。
