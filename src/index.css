@@ -1,6 +1,56 @@
+:root {
+  --bg: #f3f7f7;
+  --ink: #1c2b37;
+  --soft: #55697a;
+  --indigo: #2a5675;
+  --wash: #e4eef2;
+  --line: #cfdee6;
+  --card: #ffffff;
+  --leaf: #75a679;
+  --btn: #5f9664;
+  --btn-deep: #3d6b42;
+  --accent: #e2683c;
+  --hl: #fde3d3;
+  --serif: "Noto Serif TC", "Songti TC", PMingLiU, serif;
+  --sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+
 body {
   margin: 0;
-  font-family: system-ui, "Noto Sans TC", sans-serif;
-  background: #fafafa;
-  color: #222;
+  font-family: var(--sans);
+  line-height: 1.7;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--serif);
+  color: var(--ink);
+}
+
+a {
+  color: var(--indigo);
+}
+
+/* 右下角的底圖插圖 */
+body::before {
+  content: "";
+  position: fixed;
+  right: 12px;
+  bottom: 72px;
+  width: clamp(110px, 16vw, 180px);
+  aspect-ratio: 180 / 133;
+  background: url("./assets/open-book-wave.png") no-repeat center / contain;
+  opacity: 0.7;
+  pointer-events: none;
+  z-index: -1;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }

@@ -3,6 +3,8 @@ import { searchBooks } from "../api/googleBooks";
 import { useDebounce } from "../hooks/useDebounce";
 import BookCard from "../components/BookCard";
 import ManualBookForm from "../components/ManualBookForm";
+import PageTitle from "../components/PageTitle";
+import arcBooks from "../assets/arc-books.png";
 import type { BookSummary, LibraryBook, ReadingStatus } from "../types/book";
 
 interface Props {
@@ -47,7 +49,7 @@ export default function SearchPage({ library, onChangeStatus }: Props) {
 
   return (
     <main className="page">
-      <h1>我的讀書紀錄</h1>
+      <PageTitle icon={arcBooks}>我的讀書紀錄</PageTitle>
       <input
         type="search"
         value={query}

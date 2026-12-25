@@ -12,10 +12,14 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import EmptyState from "../components/EmptyState";
+import PageTitle from "../components/PageTitle";
+import booksRow from "../assets/books-row.png";
+import openBookYellow from "../assets/open-book-yellow.png";
 import { categoryShare, doneYears, monthlyDone } from "../utils/stats";
 import type { LibraryBook } from "../types/book";
 
-const COLORS = ["#4f46e5", "#0ea5e9", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6"];
+const COLORS = ["#5f9664", "#2a5675", "#e2683c", "#75a679", "#3f7698", "#c8dce7"];
 
 interface Props {
   library: LibraryBook[];
@@ -27,8 +31,8 @@ export default function StatsPage({ library }: Props) {
   if (library.length === 0) {
     return (
       <main className="page">
-        <h1>閱讀統計</h1>
-        <p>書單還是空的，先加入幾本書吧。</p>
+        <PageTitle icon={booksRow}>閱讀統計</PageTitle>
+        <EmptyState image={openBookYellow}>書單還是空的，先加入幾本書吧。</EmptyState>
       </main>
     );
   }
@@ -41,7 +45,7 @@ export default function StatsPage({ library }: Props) {
 
   return (
     <main className="page">
-      <h1>閱讀統計</h1>
+      <PageTitle icon={booksRow}>閱讀統計</PageTitle>
 
       <section className="chart-block">
         <h2>每月讀完幾本</h2>
@@ -63,7 +67,7 @@ export default function StatsPage({ library }: Props) {
               <XAxis dataKey="month" tickFormatter={(m: string) => `${Number(m.slice(5))}月`} />
               <YAxis allowDecimals={false} />
               <Tooltip />
-              <Bar dataKey="count" name="本數" fill="#4f46e5" />
+              <Bar dataKey="count" name="本數" fill="#5f9664" />
             </BarChart>
           </ResponsiveContainer>
         </div>

@@ -1,7 +1,11 @@
 import { useState } from "react";
 import BookCard from "../components/BookCard";
 import FinishedDate from "../components/FinishedDate";
+import EmptyState from "../components/EmptyState";
+import PageTitle from "../components/PageTitle";
 import ReviewEditor from "../components/ReviewEditor";
+import twoBooks from "../assets/two-books.png";
+import openBookYellow from "../assets/open-book-yellow.png";
 import { STATUS_LABELS } from "../types/book";
 import type { BookSummary, LibraryBook, ReadingStatus } from "../types/book";
 
@@ -27,7 +31,7 @@ export default function LibraryPage({
 
   return (
     <main className="page">
-      <h1>我的書單</h1>
+      <PageTitle icon={twoBooks}>我的書單</PageTitle>
 
       <div className="filters">
         {(["all", "want", "reading", "done"] as const).map((f) => (
@@ -42,7 +46,9 @@ export default function LibraryPage({
         ))}
       </div>
 
-      {books.length === 0 && <p>這裡還沒有書，到搜尋頁加入吧。</p>}
+      {books.length === 0 && (
+        <EmptyState image={openBookYellow}>這裡還沒有書，到搜尋頁加入吧。</EmptyState>
+      )}
 
       <ul className="book-list">
         {books.map((book) => (
