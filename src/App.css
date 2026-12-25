@@ -599,3 +599,29 @@
 .backup__msg--error {
   color: var(--accent);
 }
+
+/* ---------- 帳號與同步 ---------- */
+.account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  font-size: 13px;
+}
+
+.account button {
+  padding: 4px 0;
+  border: none;
+  background: none;
+  color: var(--indigo);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.account__status {
+  color: var(--soft);
+}
+
+.account__status--error {
+  color: var(--accent);
+}

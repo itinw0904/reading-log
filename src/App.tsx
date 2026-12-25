@@ -2,6 +2,9 @@ import { useState } from "react";
 import SearchPage from "./pages/SearchPage";
 import LibraryPage from "./pages/LibraryPage";
 import StatsPage from "./pages/StatsPage";
+import AccountBar from "./components/AccountBar";
+import { useAuth } from "./hooks/useAuth";
+import { useCloudSync } from "./hooks/useCloudSync";
 import { useLibrary } from "./hooks/useLibrary";
 import "./App.css";
 
@@ -9,8 +12,17 @@ type Page = "search" | "library" | "stats";
 
 export default function App() {
   const [page, setPage] = useState<Page>("search");
-  const { library, setStatus, removeBook, updateNote, setFinishedAt, importBooks } =
-    useLibrary();
+  const {
+    library,
+    setStatus,
+    removeBook,
+    updateNote,
+    setFinishedAt,
+    importBooks,
+    replaceLibrary,
+  } = useLibrary();
+  const { user, signIn, signOut, available } = useAuth();
+  const { status } = useCloudSync({ userId: user?.id, library, replaceLibrary });
 
   return (
     <>
@@ -24,6 +36,9 @@ export default function App() {
         <button type="button" aria-current={page === "stats"} onClick={() => setPage("stats")}>
           統計
         </button>
+        {available && (
+          <AccountBar user={user} status={status} onSignIn={signIn} onSignOut={signOut} />
+        )}
       </nav>
 
       {page === "search" && <SearchPage library={library} onChangeStatus={setStatus} />}

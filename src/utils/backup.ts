@@ -61,6 +61,11 @@ function toBook(raw: unknown): LibraryBook | null {
   };
 }
 
+/** 清理來自外部（備份檔、雲端）的資料，只留下格式正確的書。 */
+export function sanitizeBooks(raw: unknown[]): LibraryBook[] {
+  return raw.map(toBook).filter((b): b is LibraryBook => b !== null);
+}
+
 export function buildBackup(library: LibraryBook[]): string {
   const data: BackupFile = {
     app: APP_NAME,
@@ -99,7 +104,7 @@ export function parseBackup(text: string): LibraryBook[] {
   const rawBooks = Array.isArray(data) ? data : isRecord(data) ? data.books : undefined;
   if (!Array.isArray(rawBooks)) throw new Error("找不到書單資料，請確認是從本網站匯出的備份檔");
 
-  const books = rawBooks.map(toBook).filter((b): b is LibraryBook => b !== null);
+  const books = sanitizeBooks(rawBooks);
   if (rawBooks.length > 0 && books.length === 0) {
     throw new Error("備份檔裡沒有可以讀取的書");
   }

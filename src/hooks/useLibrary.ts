@@ -64,5 +64,16 @@ export function useLibrary() {
     });
   }, []);
 
-  return { library, setStatus, removeBook, updateNote, setFinishedAt, importBooks };
+  /** 整份換掉（雲端同步拉回資料時使用）。 */
+  const replaceLibrary = useCallback((books: LibraryBook[]) => setLibrary(books), []);
+
+  return {
+    library,
+    setStatus,
+    removeBook,
+    updateNote,
+    setFinishedAt,
+    importBooks,
+    replaceLibrary,
+  };
 }
