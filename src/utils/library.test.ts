@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addTag, allTags, normalizeTag, viewBooks } from "./library";
+import { addTag, allTags, insertAt, normalizeTag, viewBooks } from "./library";
 import type { LibraryView } from "./library";
 import { makeBook } from "./testHelpers";
 
@@ -83,5 +83,28 @@ describe("viewBooks 排序", () => {
 
   it("依評分，沒評分的排最後", () => {
     expect(ids(viewBooks(library, { ...base, sort: "rating" }))).toEqual(["3", "1", "2"]);
+  });
+});
+
+describe("insertAt", () => {
+  const list = [makeBook({ id: "a" }), makeBook({ id: "b" }), makeBook({ id: "c" })];
+  const x = makeBook({ id: "x" });
+
+  it("插回原本的位置", () => {
+    expect(ids(insertAt(list, x, 1))).toEqual(["a", "x", "b", "c"]);
+  });
+
+  it("位置超出範圍時放到最前或最後", () => {
+    expect(ids(insertAt(list, x, -5))).toEqual(["x", "a", "b", "c"]);
+    expect(ids(insertAt(list, x, 99))).toEqual(["a", "b", "c", "x"]);
+  });
+
+  it("id 已經存在就不重複加入", () => {
+    expect(insertAt(list, makeBook({ id: "b" }), 0)).toBe(list);
+  });
+
+  it("不會改動原本的陣列", () => {
+    insertAt(list, x, 0);
+    expect(ids(list)).toEqual(["a", "b", "c"]);
   });
 });

@@ -16,6 +16,7 @@ export default function App() {
     library,
     setStatus,
     removeBook,
+    restoreBook,
     updateNote,
     setFinishedAt,
     setCover,
@@ -49,6 +50,7 @@ export default function App() {
           library={library}
           onChangeStatus={setStatus}
           onRemove={removeBook}
+          onRestore={restoreBook}
           onUpdateNote={updateNote}
           onUpdateFinishedAt={setFinishedAt}
           onChangeCover={setCover}

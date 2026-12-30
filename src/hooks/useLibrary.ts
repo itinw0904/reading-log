@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { insertAt } from "../utils/library";
 import type { BookSummary, LibraryBook, ReadingStatus } from "../types/book";
 
 const STORAGE_KEY = "reading-log:library";
@@ -47,6 +48,11 @@ export function useLibrary() {
     setLibrary((prev) => prev.filter((b) => b.id !== id));
   }, []);
 
+  /** 復原被移除的書，放回原本的位置。 */
+  const restoreBook = useCallback((book: LibraryBook, index: number) => {
+    setLibrary((prev) => insertAt(prev, book, index));
+  }, []);
+
   const updateNote = useCallback((id: string, note?: string) => {
     setLibrary((prev) => prev.map((b) => (b.id === id ? { ...b, note } : b)));
   }, []);
@@ -79,6 +85,7 @@ export function useLibrary() {
     library,
     setStatus,
     removeBook,
+    restoreBook,
     updateNote,
     setFinishedAt,
     setCover,

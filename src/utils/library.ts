@@ -16,6 +16,13 @@ export interface LibraryView {
   sort: SortKey;
 }
 
+/** 把一本書插回指定位置（超出範圍就放到最前或最後）；id 已存在時不重複加入。 */
+export function insertAt(library: LibraryBook[], book: LibraryBook, index: number): LibraryBook[] {
+  if (library.some((b) => b.id === book.id)) return library;
+  const at = Math.max(0, Math.min(index, library.length));
+  return [...library.slice(0, at), book, ...library.slice(at)];
+}
+
 export const MAX_TAGS = 10;
 const MAX_TAG_LENGTH = 20;
 

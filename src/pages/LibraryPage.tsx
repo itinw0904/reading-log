@@ -1,10 +1,11 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import BookCard from "../components/BookCard";
 import FinishedDate from "../components/FinishedDate";
 import EmptyState from "../components/EmptyState";
 import PageTitle from "../components/PageTitle";
 import RatingStars from "../components/RatingStars";
+import UndoToast from "../components/UndoToast";
 import ReviewEditor from "../components/ReviewEditor";
 import twoBooks from "../assets/two-books.png";
 import openBookYellow from "../assets/open-book-yellow.png";
@@ -20,6 +21,7 @@ interface Props {
   library: LibraryBook[];
   onChangeStatus: (book: BookSummary, status: ReadingStatus) => void;
   onRemove: (id: string) => void;
+  onRestore: (book: LibraryBook, index: number) => void;
   onUpdateNote: (id: string, note?: string) => void;
   onUpdateFinishedAt: (id: string, finishedAt: string) => void;
   onChangeCover: (id: string, dataUrl: string) => void;
@@ -31,6 +33,7 @@ export default function LibraryPage({
   library,
   onChangeStatus,
   onRemove,
+  onRestore,
   onUpdateNote,
   onUpdateFinishedAt,
   onChangeCover,
@@ -44,6 +47,26 @@ export default function LibraryPage({
   const [sort, setSort] = useState<SortKey>("added");
   const books = viewBooks(library, { status: filter, query, tag: null, sort });
   const isFiltered = filter !== "all" || query.trim() !== "";
+
+  // 剛移除的書：顯示幾秒鐘的「復原」提示
+  const [removed, setRemoved] = useState<{ book: LibraryBook; index: number } | null>(null);
+
+  useEffect(() => {
+    if (!removed) return;
+    const timer = setTimeout(() => setRemoved(null), 6000);
+    return () => clearTimeout(timer);
+  }, [removed]);
+
+  function handleRemove(book: LibraryBook) {
+    setRemoved({ book, index: library.findIndex((b) => b.id === book.id) });
+    onRemove(book.id);
+  }
+
+  function handleUndo() {
+    if (!removed) return;
+    onRestore(removed.book, removed.index);
+    setRemoved(null);
+  }
 
   function clearFilters() {
     setFilter("all");
@@ -125,7 +148,7 @@ export default function LibraryPage({
             book={book}
             status={book.status}
             onChangeStatus={(status) => onChangeStatus(book, status)}
-            onRemove={() => onRemove(book.id)}
+            onRemove={() => handleRemove(book)}
             onChangeCover={(dataUrl) => onChangeCover(book.id, dataUrl)}
           >
             {book.status === "done" && (
@@ -141,6 +164,8 @@ export default function LibraryPage({
           </BookCard>
         ))}
       </ul>
+
+      {removed && <UndoToast title={removed.book.title} onUndo={handleUndo} />}
 
       <section className="backup">
         <button type="button" disabled={library.length === 0} onClick={() => downloadBackup(library)}>
