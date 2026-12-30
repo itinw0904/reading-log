@@ -325,6 +325,26 @@
   border-radius: 10px;
 }
 
+.review__note--clamped {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  overflow: hidden;
+}
+
+.review__more {
+  margin-top: 4px;
+  padding: 6px 0;
+  font: inherit;
+  font-size: 14px;
+  color: var(--btn-deep);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .finished-date {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

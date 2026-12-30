@@ -112,6 +112,20 @@ test.describe("我的書單", () => {
     await expect(card.locator(".review__note")).toHaveText("先存著");
   });
 
+  test("很長的心得預設收起，可以展開與收合", async ({ page }) => {
+    await mockNetwork(page);
+    const longNote = "這是一段很長的心得。".repeat(20);
+    await seedLibrary(page, [{ id: "a", title: "已讀的書", status: "done", note: longNote }]);
+    await page.getByRole("button", { name: /我的書單/ }).click();
+
+    const card = page.getByRole("listitem").filter({ hasText: "已讀的書" });
+    await expect(card.locator(".review__note--clamped")).toBeVisible();
+    await card.getByRole("button", { name: "展開全文" }).click();
+    await expect(card.locator(".review__note--clamped")).toHaveCount(0);
+    await card.getByRole("button", { name: "收合" }).click();
+    await expect(card.locator(".review__note--clamped")).toBeVisible();
+  });
+
   test("寫到一半關掉或重新整理，草稿還在；按捨棄才會丟掉", async ({ page }) => {
     await mockNetwork(page);
     await seedLibrary(page, [{ id: "a", title: "已讀的書", status: "done" }]);

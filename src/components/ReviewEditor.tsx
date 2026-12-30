@@ -2,6 +2,11 @@ import { useRef, useState } from "react";
 import type { LibraryBook } from "../types/book";
 import { clearDraft, hasUnsavedDraft, loadDraft, saveDraft } from "../utils/draft";
 
+/** 超過大約 4 行就先收起來，卡片才不會被一篇長心得撐得很高。 */
+function isLong(note: string): boolean {
+  return note.length > 70 || note.split("\n").length > 4;
+}
+
 interface Props {
   book: LibraryBook;
   onSave: (note?: string) => void;
@@ -16,6 +21,7 @@ export default function ReviewEditor({ book, onSave }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [draft, setDraft] = useState("");
   const [restored, setRestored] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [pending, setPending] = useState(() => hasUnsavedDraft(loadDraft(book.id), book.note));
 
   function open() {
@@ -54,7 +60,16 @@ export default function ReviewEditor({ book, onSave }: Props) {
       <button type="button" className="review__toggle" onClick={open}>
         {pending ? "繼續寫心得（有草稿）" : book.note ? "編輯心得" : "寫心得"}
       </button>
-      {book.note && <p className="review__note">{book.note}</p>}
+      {book.note && (
+        <>
+          <p className={`review__note${expanded ? "" : " review__note--clamped"}`}>{book.note}</p>
+          {isLong(book.note) && (
+            <button type="button" className="review__more" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+              {expanded ? "收合" : "展開全文"}
+            </button>
+          )}
+        </>
+      )}
 
       <dialog ref={dialogRef} className="review-dialog" aria-label={`${book.title} 的心得`}>
         <form
