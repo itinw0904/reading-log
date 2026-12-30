@@ -1,11 +1,15 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { searchBooks } from "../api/googleBooks";
 import { useDebounce } from "../hooks/useDebounce";
 import BookCard from "../components/BookCard";
 import ManualBookForm from "../components/ManualBookForm";
 import PageTitle from "../components/PageTitle";
+import { normalizeIsbn } from "../utils/isbn";
 import arcBooks from "../assets/arc-books.png";
 import type { BookSummary, LibraryBook, ReadingStatus } from "../types/book";
+
+// 掃描元件連同條碼函式庫，點「掃條碼」時才載入
+const BarcodeScanner = lazy(() => import("../components/BarcodeScanner"));
 
 interface Props {
   library: LibraryBook[];
@@ -22,6 +26,7 @@ export default function SearchPage({ library, onChangeStatus }: Props) {
   const [query, setQuery] = useState("");
   const [result, setResult] = useState<SearchResult | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const [scanning, setScanning] = useState(false);
   const debouncedQuery = useDebounce(query.trim(), 500);
 
   useEffect(() => {
@@ -50,13 +55,29 @@ export default function SearchPage({ library, onChangeStatus }: Props) {
   return (
     <main className="page">
       <PageTitle icon={arcBooks}>我的讀書紀錄</PageTitle>
-      <input
-        type="search"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder="搜尋書名或作者"
-        aria-label="搜尋書籍"
-      />
+      <div className="search-row">
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="搜尋書名、作者或 ISBN"
+          aria-label="搜尋書籍"
+        />
+        <button type="button" className="scan-btn" onClick={() => setScanning(true)}>
+          掃條碼
+        </button>
+      </div>
+      {scanning && (
+        <Suspense fallback={null}>
+          <BarcodeScanner
+            onDetect={(isbn) => {
+              setQuery(isbn);
+              setScanning(false);
+            }}
+            onClose={() => setScanning(false)}
+          />
+        </Suspense>
+      )}
 
       <button
         type="button"
@@ -70,7 +91,13 @@ export default function SearchPage({ library, onChangeStatus }: Props) {
 
       {loading && <p>搜尋中…</p>}
       {error && <p role="alert">{error}</p>}
-      {current && !error && books.length === 0 && <p>找不到相關的書</p>}
+      {current && !error && books.length === 0 && (
+        <p>
+          {normalizeIsbn(debouncedQuery)
+            ? "找不到這個 ISBN 的書（Google Books 可能沒有收錄），可以改用書名搜尋，或手動新增。"
+            : "找不到相關的書"}
+        </p>
+      )}
 
       <ul className="book-list">
         {books.map((book) => (

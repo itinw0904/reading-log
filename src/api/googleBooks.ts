@@ -1,5 +1,6 @@
 import type { BookSummary } from "../types/book";
 import { cleanCover } from "../utils/cover";
+import { normalizeIsbn } from "../utils/isbn";
 
 const BASE_URL = "https://www.googleapis.com/books/v1/volumes";
 const API_KEY = import.meta.env.VITE_GOOGLE_BOOKS_API_KEY;
@@ -33,7 +34,9 @@ function pickIsbn(ids?: { type: string; identifier: string }[]): string | undefi
 }
 
 export async function searchBooks(query: string): Promise<BookSummary[]> {
-  const params = new URLSearchParams({ q: query, maxResults: "20" });
+  // 輸入的是 ISBN 時，改用 isbn: 精準查詢
+  const isbn = normalizeIsbn(query);
+  const params = new URLSearchParams({ q: isbn ? `isbn:${isbn}` : query, maxResults: "20" });
   if (API_KEY) params.set("key", API_KEY);
 
   const res = await fetch(`${BASE_URL}?${params}`);

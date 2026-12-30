@@ -269,6 +269,104 @@
   cursor: pointer;
 }
 
+/* ---------- 搜尋列與條碼掃描 ---------- */
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 560px;
+}
+
+.page .search-row input[type="search"] {
+  flex: 1;
+  min-width: 0;
+}
+
+.scan-btn {
+  flex: none;
+  padding: 11px 16px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--card);
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.scan-btn:hover {
+  background: var(--wash);
+}
+
+.scan-dialog {
+  width: min(92vw, 420px);
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.scan-dialog::backdrop {
+  background: rgba(28, 43, 55, 0.6);
+}
+
+.scan-dialog__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.scan-dialog__head h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.scan-dialog__head button {
+  border: none;
+  background: none;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--soft);
+  cursor: pointer;
+}
+
+.scan-dialog__view {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: #000;
+}
+
+.scan-dialog__view video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.scan-dialog__frame {
+  position: absolute;
+  inset: 28% 10%;
+  border: 3px dashed rgba(255, 255, 255, 0.9);
+  border-radius: 12px;
+  pointer-events: none;
+}
+
+.scan-dialog__hint,
+.scan-dialog__msg {
+  margin: 0;
+  padding: 12px 16px 16px;
+  font-size: 13px;
+  color: var(--soft);
+}
+
+.scan-dialog__msg {
+  font-size: 14px;
+  color: var(--ink);
+}
+
 /* ---------- 書籍資訊視窗 ---------- */
 .book-dialog {
   width: min(92vw, 440px);
