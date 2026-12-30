@@ -63,10 +63,6 @@ export function useLibrary() {
     setLibrary((prev) => prev.map((b) => (b.id === id ? { ...b, rating } : b)));
   }, []);
 
-  const setTags = useCallback((id: string, tags: string[]) => {
-    setLibrary((prev) => prev.map((b) => (b.id === id ? { ...b, tags } : b)));
-  }, []);
-
   /** 合併匯入的書；id 已存在的書保留目前的內容，不覆蓋。 */
   const importBooks = useCallback((books: LibraryBook[]) => {
     setLibrary((prev) => {
@@ -87,7 +83,6 @@ export function useLibrary() {
     setFinishedAt,
     setCover,
     setRating,
-    setTags,
     importBooks,
     replaceLibrary,
   };

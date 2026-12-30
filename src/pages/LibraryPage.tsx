@@ -5,12 +5,11 @@ import FinishedDate from "../components/FinishedDate";
 import EmptyState from "../components/EmptyState";
 import PageTitle from "../components/PageTitle";
 import RatingStars from "../components/RatingStars";
-import TagEditor from "../components/TagEditor";
 import ReviewEditor from "../components/ReviewEditor";
 import twoBooks from "../assets/two-books.png";
 import openBookYellow from "../assets/open-book-yellow.png";
 import { downloadBackup, parseBackup } from "../utils/backup";
-import { allTags, SORT_LABELS, viewBooks } from "../utils/library";
+import { SORT_LABELS, viewBooks } from "../utils/library";
 import type { SortKey } from "../utils/library";
 import { STATUS_LABELS } from "../types/book";
 import type { BookSummary, LibraryBook, ReadingStatus } from "../types/book";
@@ -25,7 +24,6 @@ interface Props {
   onUpdateFinishedAt: (id: string, finishedAt: string) => void;
   onChangeCover: (id: string, dataUrl: string) => void;
   onChangeRating: (id: string, rating?: number) => void;
-  onChangeTags: (id: string, tags: string[]) => void;
   onImport: (books: LibraryBook[]) => void;
 }
 
@@ -37,25 +35,19 @@ export default function LibraryPage({
   onUpdateFinishedAt,
   onChangeCover,
   onChangeRating,
-  onChangeTags,
   onImport,
 }: Props) {
   const [filter, setFilter] = useState<Filter>("all");
   const fileRef = useRef<HTMLInputElement>(null);
   const [backupMsg, setBackupMsg] = useState<{ text: string; error: boolean } | null>(null);
   const [query, setQuery] = useState("");
-  const [tag, setTag] = useState<string | null>(null);
   const [sort, setSort] = useState<SortKey>("added");
-  const tags = allTags(library);
-  // 選到的標籤如果已經沒有任何書在用（被移除了），就當作沒選
-  const activeTag = tag !== null && tags.includes(tag) ? tag : null;
-  const books = viewBooks(library, { status: filter, query, tag: activeTag, sort });
-  const isFiltered = filter !== "all" || query.trim() !== "" || activeTag !== null;
+  const books = viewBooks(library, { status: filter, query, tag: null, sort });
+  const isFiltered = filter !== "all" || query.trim() !== "";
 
   function clearFilters() {
     setFilter("all");
     setQuery("");
-    setTag(null);
   }
 
   async function handleFile(e: ChangeEvent<HTMLInputElement>) {
@@ -99,7 +91,7 @@ export default function LibraryPage({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜尋書名、作者、心得、標籤"
+            placeholder="搜尋書名、作者、心得"
             aria-label="搜尋我的書單"
           />
           <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} aria-label="排序方式">
@@ -109,22 +101,6 @@ export default function LibraryPage({
               </option>
             ))}
           </select>
-        </div>
-      )}
-
-      {tags.length > 0 && (
-        <div className="tag-filters" role="group" aria-label="標籤篩選">
-          {tags.map((t) => (
-            <button
-              key={t}
-              type="button"
-              className={t === activeTag ? "active" : ""}
-              aria-pressed={t === activeTag}
-              onClick={() => setTag(t === activeTag ? null : t)}
-            >
-              {t}
-            </button>
-          ))}
         </div>
       )}
 
@@ -161,7 +137,6 @@ export default function LibraryPage({
                 onChange={(iso) => onUpdateFinishedAt(book.id, iso)}
               />
             )}
-            <TagEditor tags={book.tags} onChange={(t) => onChangeTags(book.id, t)} />
             <ReviewEditor book={book} onSave={(note) => onUpdateNote(book.id, note)} />
           </BookCard>
         ))}
