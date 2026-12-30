@@ -1,17 +1,26 @@
-import { useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import SearchPage from "./pages/SearchPage";
 import LibraryPage from "./pages/LibraryPage";
-import StatsPage from "./pages/StatsPage";
 import AccountBar from "./components/AccountBar";
 import { useAuth } from "./hooks/useAuth";
 import { useCloudSync } from "./hooks/useCloudSync";
 import { useLibrary } from "./hooks/useLibrary";
 import "./App.css";
 
+// 統計頁用到圖表函式庫，比較大：第一次畫面出來後才在背景載入，不拖慢首頁
+const loadStatsPage = () => import("./pages/StatsPage");
+const StatsPage = lazy(loadStatsPage);
+
 type Page = "search" | "library" | "stats";
 
 export default function App() {
   const [page, setPage] = useState<Page>("search");
+
+  useEffect(() => {
+    // 閒置時預先載入統計頁，也讓離線快取收進去
+    const id = window.setTimeout(() => void loadStatsPage(), 2000);
+    return () => window.clearTimeout(id);
+  }, []);
   const {
     library,
     setStatus,
@@ -58,7 +67,11 @@ export default function App() {
           onImport={importBooks}
         />
       )}
-      {page === "stats" && <StatsPage library={library} />}
+      {page === "stats" && (
+        <Suspense fallback={<main className="page"><p>載入中…</p></main>}>
+          <StatsPage library={library} />
+        </Suspense>
+      )}
 
       <footer className="footer">書籍資料來源：Google Books</footer>
     </>

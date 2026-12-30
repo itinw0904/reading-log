@@ -14,8 +14,7 @@ import {
 } from "recharts";
 import EmptyState from "../components/EmptyState";
 import PageTitle from "../components/PageTitle";
-import booksRow from "../assets/books-row.png";
-import openBookYellow from "../assets/open-book-yellow.png";
+import { booksRow, openBookYellow } from "../assets/illustrations";
 import { categoryShare, doneYears, monthlyDone } from "../utils/stats";
 import type { LibraryBook } from "../types/book";
 

@@ -5,7 +5,7 @@ import BookCard from "../components/BookCard";
 import ManualBookForm from "../components/ManualBookForm";
 import PageTitle from "../components/PageTitle";
 import { normalizeIsbn } from "../utils/isbn";
-import arcBooks from "../assets/arc-books.png";
+import { arcBooks } from "../assets/illustrations";
 import type { BookSummary, LibraryBook, ReadingStatus } from "../types/book";
 
 // 掃描元件連同條碼函式庫，點「掃條碼」時才載入

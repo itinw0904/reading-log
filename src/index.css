@@ -9,7 +9,7 @@
   --leaf: #75a679;
   --btn: #5f9664;
   --btn-deep: #3d6b42;
-  --accent: #e2683c;
+  --accent: #b8431c; /* 文字用，白底對比 4.5:1 以上 */
   --hl: #fde3d3;
   --serif: "Noto Serif TC", "Songti TC", PMingLiU, serif;
   --sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;

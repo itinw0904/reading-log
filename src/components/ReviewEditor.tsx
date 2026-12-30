@@ -10,7 +10,7 @@ interface Props {
 /**
  * 心得在視窗裡編輯：輸入框夠大，按「儲存」才變成正式心得。
  * 打字時會自動存成草稿（只存在這個瀏覽器），切走、重新載入或按 Esc 關掉都不會丟；
- * 只有按「儲存」或「取消」才會清掉草稿。
+ * 「存成草稿」直接收起視窗、保留草稿；只有按「儲存」或「捨棄」才會清掉草稿。
  */
 export default function ReviewEditor({ book, onSave }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -39,7 +39,11 @@ export default function ReviewEditor({ book, onSave }: Props) {
     dialogRef.current?.close();
   }
 
-  function cancel() {
+  function keepDraft() {
+    dialogRef.current?.close();
+  }
+
+  function discard() {
     clearDraft(book.id);
     setPending(false);
     dialogRef.current?.close();
@@ -70,8 +74,11 @@ export default function ReviewEditor({ book, onSave }: Props) {
             aria-label="心得"
           />
           <div className="review-dialog__actions">
-            <button type="button" onClick={cancel}>
-              取消
+            <button type="button" onClick={discard}>
+              捨棄
+            </button>
+            <button type="button" onClick={keepDraft}>
+              存成草稿
             </button>
             <button type="submit" className="review-dialog__save">
               儲存

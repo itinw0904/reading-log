@@ -77,8 +77,8 @@
 .nav button[aria-current="true"],
 .filters button.active {
   color: #fff;
-  background: var(--btn);
-  border-color: var(--btn);
+  background: var(--btn-deep); /* 白字要有足夠的對比（4.5:1 以上） */
+  border-color: var(--btn-deep);
 }
 
 .filters {
@@ -292,14 +292,15 @@
 
 .review-dialog__actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 10px;
 }
 
 .review-dialog__actions button {
-  min-width: 88px;
+  min-width: 72px;
   min-height: 44px;
-  padding: 0 18px;
+  padding: 0 14px;
   font: inherit;
   font-size: 15px;
   color: var(--ink);
@@ -311,8 +312,8 @@
 
 .review-dialog__actions .review-dialog__save {
   color: #fff;
-  background: var(--btn);
-  border-color: var(--btn);
+  background: var(--btn-deep);
+  border-color: var(--btn-deep);
 }
 
 .review__note {
@@ -737,7 +738,7 @@
   justify-self: start;
   padding: 8px 20px;
   color: #fff;
-  background: var(--btn);
+  background: var(--btn-deep);
 }
 
 .manual-form__error {

@@ -75,7 +75,7 @@ test.describe("我的書單", () => {
     await expect(again.locator(".review__note")).toHaveText("很好看");
   });
 
-  test("心得視窗按取消不會儲存", async ({ page }) => {
+  test("心得視窗按捨棄不會儲存", async ({ page }) => {
     await mockNetwork(page);
     await seedLibrary(page, [{ id: "a", title: "已讀的書", status: "done", note: "原本的心得" }]);
     await page.getByRole("button", { name: /我的書單/ }).click();
@@ -85,15 +85,34 @@ test.describe("我的書單", () => {
     const dialog = card.getByRole("dialog");
     await expect(dialog.getByLabel("心得")).toHaveValue("原本的心得");
     await dialog.getByLabel("心得").fill("亂寫的");
-    await dialog.getByRole("button", { name: "取消" }).click();
+    await dialog.getByRole("button", { name: "捨棄" }).click();
     await expect(card.locator(".review__note")).toHaveText("原本的心得");
 
-    // 再打開一次，輸入框會回到已儲存的內容，不是上次取消的草稿
+    // 再打開一次，輸入框會回到已儲存的內容，不是上次捨棄的草稿
     await card.getByRole("button", { name: "編輯心得" }).click();
     await expect(dialog.getByLabel("心得")).toHaveValue("原本的心得");
   });
 
-  test("寫到一半關掉或重新整理，草稿還在；按取消才會丟掉", async ({ page }) => {
+  test("按「存成草稿」收起視窗，心得還沒儲存、草稿保留", async ({ page }) => {
+    await mockNetwork(page);
+    await seedLibrary(page, [{ id: "a", title: "已讀的書", status: "done" }]);
+    await page.getByRole("button", { name: /我的書單/ }).click();
+
+    const card = page.getByRole("listitem").filter({ hasText: "已讀的書" });
+    await card.getByRole("button", { name: "寫心得" }).click();
+    const dialog = card.getByRole("dialog");
+    await dialog.getByLabel("心得").fill("先存著");
+    await dialog.getByRole("button", { name: "存成草稿" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(card.locator(".review__note")).toHaveCount(0);
+
+    await card.getByRole("button", { name: "繼續寫心得（有草稿）" }).click();
+    await expect(dialog.getByLabel("心得")).toHaveValue("先存著");
+    await dialog.getByRole("button", { name: "儲存" }).click();
+    await expect(card.locator(".review__note")).toHaveText("先存著");
+  });
+
+  test("寫到一半關掉或重新整理，草稿還在；按捨棄才會丟掉", async ({ page }) => {
     await mockNetwork(page);
     await seedLibrary(page, [{ id: "a", title: "已讀的書", status: "done" }]);
     await page.getByRole("button", { name: /我的書單/ }).click();
@@ -114,8 +133,8 @@ test.describe("我的書單", () => {
     await expect(page.getByText("已還原上次沒存的草稿")).toBeVisible();
     await expect(page.getByRole("textbox", { name: "心得" })).toHaveValue("寫到一半");
 
-    // 按取消才真的丟掉
-    await page.getByRole("button", { name: "取消" }).click();
+    // 按捨棄才真的丟掉
+    await page.getByRole("button", { name: "捨棄" }).click();
     await expect(page.getByRole("button", { name: "寫心得" })).toBeVisible();
     await page.getByRole("button", { name: "寫心得" }).click();
     await expect(page.getByRole("textbox", { name: "心得" })).toHaveValue("");
