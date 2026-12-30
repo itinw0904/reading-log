@@ -213,13 +213,12 @@
   margin-top: 12px;
 }
 
-.review textarea,
 .manual-form textarea {
   width: 100%;
   margin-top: 8px;
   padding: 10px 12px;
   font: inherit;
-  font-size: 15px;
+  font-size: 16px; /* 小於 16px 時，iPhone 點進去會自動放大畫面 */
   color: var(--ink);
   background: var(--card);
   border: 1.5px solid var(--line);
@@ -228,8 +227,92 @@
 }
 
 .review__toggle {
-  padding: 4px 12px;
+  min-height: 44px; /* 手指好按的大小 */
+  padding: 0 18px;
+  font-size: 14px;
+}
+
+/* 心得編輯視窗：靠上方顯示，手機跳出鍵盤時按鈕不會被擋住 */
+.review-dialog {
+  width: min(92vw, 440px);
+  margin: 6vh auto auto;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.review-dialog::backdrop {
+  background: rgba(28, 43, 55, 0.45);
+}
+
+.review-dialog__form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.review-dialog h3 {
+  margin: 0;
+  min-height: 0;
+  display: block;
+  overflow: visible;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.review-dialog__hint {
+  margin: 0;
   font-size: 13px;
+  color: var(--accent);
+}
+
+.review-dialog textarea {
+  width: 100%;
+  min-height: 190px;
+  padding: 12px;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  box-sizing: border-box;
+  resize: vertical;
+}
+
+.review-dialog textarea:focus {
+  outline: none;
+  border-color: var(--indigo);
+  box-shadow: 0 0 0 3px var(--wash);
+}
+
+.review-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.review-dialog__actions button {
+  min-width: 88px;
+  min-height: 44px;
+  padding: 0 18px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.review-dialog__actions .review-dialog__save {
+  color: #fff;
+  background: var(--btn);
+  border-color: var(--btn);
 }
 
 .review__note {

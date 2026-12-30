@@ -1,0 +1,229 @@
+import { expect, test } from "@playwright/test";
+import { mockNetwork, seedLibrary } from "./helpers";
+
+test.describe("搜尋與加入書單", () => {
+  test("搜尋、加入書單，重新整理後書還在", async ({ page }) => {
+    await mockNetwork(page);
+    await page.goto("/");
+
+    await page.getByLabel("搜尋書籍").fill("劉慈欣");
+    const card = page.getByRole("listitem").filter({ hasText: "三體" });
+    await expect(card).toBeVisible();
+
+    await card.getByLabel("閱讀狀態").selectOption("想讀");
+    await expect(page.getByRole("button", { name: "我的書單（1）" })).toBeVisible();
+
+    await page.reload();
+    await page.getByRole("button", { name: /我的書單/ }).click();
+    await expect(page.getByRole("listitem").filter({ hasText: "三體" })).toBeVisible();
+  });
+
+  test("輸入 ISBN 會改用 isbn: 精準查詢", async ({ page }) => {
+    const queries = await mockNetwork(page);
+    await page.goto("/");
+
+    await page.getByLabel("搜尋書籍").fill("978-0-306-40615-7");
+    await expect(page.getByRole("listitem").first()).toBeVisible();
+    expect(queries).toContain("isbn:9780306406157");
+  });
+
+  test("手動新增一本書，會出現在書單", async ({ page }) => {
+    await mockNetwork(page);
+    await page.goto("/");
+
+    await page.getByRole("button", { name: "找不到書？手動新增" }).click();
+    await page.getByLabel("書名（必填）").fill("我自己的書");
+    await page.getByLabel("閱讀狀態").last().selectOption("在讀");
+    await page.getByRole("button", { name: "加入書單" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "已將「我自己的書」加入「在讀」" })).toBeVisible();
+
+    await page.getByRole("button", { name: /我的書單/ }).click();
+    await expect(page.getByRole("listitem").filter({ hasText: "我自己的書" })).toBeVisible();
+  });
+
+  test("手動新增沒填書名會顯示錯誤", async ({ page }) => {
+    await mockNetwork(page);
+    await page.goto("/");
+
+    await page.getByRole("button", { name: "找不到書？手動新增" }).click();
+    await page.getByRole("button", { name: "加入書單" }).click();
+    await expect(page.getByRole("alert")).toHaveText("請輸入書名");
+  });
+});
+
+test.describe("我的書單", () => {
+  test("已讀的書可以評分、寫心得，重新整理後仍保留", async ({ page }) => {
+    await mockNetwork(page);
+    await seedLibrary(page, [{ id: "a", title: "已讀的書", status: "done", finishedAt: "2026-03-05T04:00:00.000Z" }]);
+    await page.getByRole("button", { name: /我的書單/ }).click();
+
+    const card = page.getByRole("listitem").filter({ hasText: "已讀的書" });
+    await card.getByRole("button", { name: "4 顆星" }).click();
+    await expect(card.getByRole("button", { name: "4 顆星" })).toHaveAttribute("aria-pressed", "true");
+
+    await card.getByRole("button", { name: "寫心得" }).click();
+    const dialog = card.getByRole("dialog");
+    await dialog.getByLabel("心得").fill("很好看");
+    await dialog.getByRole("button", { name: "儲存" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(card.locator(".review__note")).toHaveText("很好看");
+
+    await page.reload();
+    await page.getByRole("button", { name: /我的書單/ }).click();
+    const again = page.getByRole("listitem").filter({ hasText: "已讀的書" });
+    await expect(again.getByRole("button", { name: "4 顆星" })).toHaveAttribute("aria-pressed", "true");
+    await expect(again.locator(".review__note")).toHaveText("很好看");
+  });
+
+  test("心得視窗按取消不會儲存", async ({ page }) => {
+    await mockNetwork(page);
+    await seedLibrary(page, [{ id: "a", title: "已讀的書", status: "done", note: "原本的心得" }]);
+    await page.getByRole("button", { name: /我的書單/ }).click();
+
+    const card = page.getByRole("listitem").filter({ hasText: "已讀的書" });
+    await card.getByRole("button", { name: "編輯心得" }).click();
+    const dialog = card.getByRole("dialog");
+    await expect(dialog.getByLabel("心得")).toHaveValue("原本的心得");
+    await dialog.getByLabel("心得").fill("亂寫的");
+    await dialog.getByRole("button", { name: "取消" }).click();
+    await expect(card.locator(".review__note")).toHaveText("原本的心得");
+
+    // 再打開一次，輸入框會回到已儲存的內容，不是上次取消的草稿
+    await card.getByRole("button", { name: "編輯心得" }).click();
+    await expect(dialog.getByLabel("心得")).toHaveValue("原本的心得");
+  });
+
+  test("寫到一半關掉或重新整理，草稿還在；按取消才會丟掉", async ({ page }) => {
+    await mockNetwork(page);
+    await seedLibrary(page, [{ id: "a", title: "已讀的書", status: "done" }]);
+    await page.getByRole("button", { name: /我的書單/ }).click();
+
+    const card = page.getByRole("listitem").filter({ hasText: "已讀的書" });
+    await card.getByRole("button", { name: "寫心得" }).click();
+    const dialog = card.getByRole("dialog");
+    await dialog.getByLabel("心得").fill("寫到一半");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(card.getByRole("button", { name: "繼續寫心得（有草稿）" })).toBeVisible();
+    await expect(card.locator(".review__note")).toHaveCount(0);
+
+    // 重新整理後草稿還在
+    await page.reload();
+    await page.getByRole("button", { name: /我的書單/ }).click();
+    await page.getByRole("button", { name: "繼續寫心得（有草稿）" }).click();
+    await expect(page.getByText("已還原上次沒存的草稿")).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "心得" })).toHaveValue("寫到一半");
+
+    // 按取消才真的丟掉
+    await page.getByRole("button", { name: "取消" }).click();
+    await expect(page.getByRole("button", { name: "寫心得" })).toBeVisible();
+    await page.getByRole("button", { name: "寫心得" }).click();
+    await expect(page.getByRole("textbox", { name: "心得" })).toHaveValue("");
+  });
+
+  test("再按一次同樣的星數會取消評分", async ({ page }) => {
+    await mockNetwork(page);
+    await seedLibrary(page, [{ id: "a", title: "已讀的書", status: "done", rating: 3 }]);
+    await page.getByRole("button", { name: /我的書單/ }).click();
+
+    const star = page.getByRole("button", { name: "3 顆星" });
+    await expect(star).toHaveAttribute("aria-pressed", "true");
+    await star.click();
+    await expect(star).toHaveAttribute("aria-pressed", "false");
+  });
+
+  test("搜尋與狀態篩選", async ({ page }) => {
+    await mockNetwork(page);
+    await seedLibrary(page, [
+      { id: "a", title: "紅樓夢", authors: ["曹雪芹"], status: "done" },
+      { id: "b", title: "三國演義", authors: ["羅貫中"], status: "want" },
+      { id: "c", title: "水滸傳", authors: ["施耐庵"], status: "want" },
+    ]);
+    await page.getByRole("button", { name: /我的書單/ }).click();
+    const cards = page.getByRole("listitem");
+    await expect(cards).toHaveCount(3);
+
+    await page.getByLabel("搜尋我的書單").fill("羅貫中");
+    await expect(cards).toHaveCount(1);
+    await expect(cards.first()).toContainText("三國演義");
+    await expect(page.getByText("顯示 1 / 3 本")).toBeVisible();
+
+    await page.getByRole("button", { name: "清除條件" }).click();
+    await expect(cards).toHaveCount(3);
+
+    await page.getByRole("button", { name: "已讀", exact: true }).click();
+    await expect(cards).toHaveCount(1);
+    await expect(cards.first()).toContainText("紅樓夢");
+  });
+
+  test("排序：依書名", async ({ page }) => {
+    await mockNetwork(page);
+    await seedLibrary(page, [
+      { id: "c", title: "cherry" },
+      { id: "a", title: "Apple" },
+      { id: "b", title: "banana" },
+    ]);
+    await page.getByRole("button", { name: /我的書單/ }).click();
+
+    await page.getByLabel("排序方式").selectOption("title");
+    await expect(page.getByRole("heading", { level: 3 })).toHaveText(["Apple", "banana", "cherry"]);
+  });
+
+  test("移除後可以復原，放回原本的位置", async ({ page }) => {
+    await mockNetwork(page);
+    await seedLibrary(page, [
+      { id: "a", title: "第一本" },
+      { id: "b", title: "第二本" },
+    ]);
+    await page.getByRole("button", { name: /我的書單/ }).click();
+    const titles = page.getByRole("heading", { level: 3 });
+    await expect(titles).toHaveText(["第二本", "第一本"]);
+
+    await page.getByRole("listitem").filter({ hasText: "第二本" }).getByRole("button", { name: "移除" }).click();
+    await expect(page.getByText("已移除《第二本》")).toBeVisible();
+    await expect(titles).toHaveText(["第一本"]);
+
+    await page.getByRole("button", { name: "復原" }).click();
+    await expect(titles).toHaveText(["第二本", "第一本"]);
+  });
+});
+
+test.describe("備份", () => {
+  test("匯出備份檔，再匯入到空的書單", async ({ page }) => {
+    await mockNetwork(page);
+    await seedLibrary(page, [{ id: "a", title: "備份的書", status: "done" }]);
+    await page.getByRole("button", { name: /我的書單/ }).click();
+
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("button", { name: "匯出備份" }).click(),
+    ]);
+    expect(download.suggestedFilename()).toMatch(/^reading-log-\d{4}-\d{2}-\d{2}\.json$/);
+    const { createReadStream } = await import("node:fs");
+    const chunks: Buffer[] = [];
+    for await (const chunk of createReadStream((await download.path())!)) chunks.push(chunk as Buffer);
+    const backup = Buffer.concat(chunks);
+    expect(JSON.parse(backup.toString()).books).toHaveLength(1);
+
+    // 換成空的書單，再匯入剛剛的備份
+    await seedLibrary(page, []);
+    await page.getByRole("button", { name: /我的書單/ }).click();
+    await page
+      .locator('input[type="file"][accept*="json"]')
+      .setInputFiles({ name: "backup.json", mimeType: "application/json", buffer: backup });
+    await expect(page.getByText("匯入完成：新增 1 本")).toBeVisible();
+    await expect(page.getByRole("listitem").filter({ hasText: "備份的書" })).toBeVisible();
+  });
+
+  test("匯入格式不對的檔案會顯示錯誤，不影響原本的書單", async ({ page }) => {
+    await mockNetwork(page);
+    await seedLibrary(page, [{ id: "a", title: "原本的書" }]);
+    await page.getByRole("button", { name: /我的書單/ }).click();
+
+    await page
+      .locator('input[type="file"][accept*="json"]')
+      .setInputFiles({ name: "bad.json", mimeType: "application/json", buffer: Buffer.from("這不是 JSON") });
+    await expect(page.getByText("這不是有效的 JSON 檔案")).toBeVisible();
+    await expect(page.getByRole("listitem").filter({ hasText: "原本的書" })).toBeVisible();
+  });
+});
