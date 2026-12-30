@@ -4,6 +4,8 @@ import { STATUS_LABELS } from "../types/book";
 import { plainText, restoreBreaks } from "../utils/text";
 import type { BookSummary, ReadingStatus } from "../types/book";
 import BookCover from "./BookCover";
+import CoverUpload from "./CoverUpload";
+import { coverSources } from "../utils/cover";
 
 function languageName(code: string): string {
   try {
@@ -37,7 +39,7 @@ export default function BookCard({ book, status, onChangeStatus, onRemove, onCha
 
   return (
     <li className="book-card">
-      <BookCover key={book.thumbnail ?? ""} book={book} onChangeCover={onChangeCover} />
+      <BookCover key={book.thumbnail ?? ""} book={book} />
       <div className="book-card__body">
         <h3 title={book.title}>{book.title}</h3>
         {book.id.startsWith("manual-") && <span className="book-card__tag">手動新增</span>}
@@ -70,6 +72,9 @@ export default function BookCard({ book, status, onChangeStatus, onRemove, onCha
             </button>
           )}
         </div>
+        {onChangeCover && (
+          <CoverUpload hasCover={coverSources(book).length > 0} onChange={onChangeCover} />
+        )}
         {(intro || infoRows.length > 0) && (
           <>
             <button

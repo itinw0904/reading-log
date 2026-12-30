@@ -23,6 +23,13 @@ function num(value: unknown): number | undefined {
   return typeof value === "number" && Number.isFinite(value) ? value : undefined;
 }
 
+/** 評分只接受 1～5 的整數。 */
+function rating(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= 5
+    ? value
+    : undefined;
+}
+
 function strList(value: unknown): string[] | undefined {
   if (!Array.isArray(value)) return undefined;
   const list = value.filter((v): v is string => typeof v === "string");
@@ -55,7 +62,7 @@ function toBook(raw: unknown): LibraryBook | null {
     status: status as ReadingStatus,
     addedAt,
     finishedAt: str(raw.finishedAt),
-    rating: num(raw.rating),
+    rating: rating(raw.rating),
     note: str(raw.note),
     tags: strList(raw.tags) ?? [],
   };

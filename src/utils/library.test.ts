@@ -1,0 +1,87 @@
+import { describe, expect, it } from "vitest";
+import { addTag, allTags, normalizeTag, viewBooks } from "./library";
+import type { LibraryView } from "./library";
+import { makeBook } from "./testHelpers";
+
+const base: LibraryView = { status: "all", query: "", tag: null, sort: "added" };
+
+const library = [
+  makeBook({ id: "1", title: "乙書", authors: ["王小明"], status: "done", addedAt: "2026-01-01", finishedAt: "2026-03-01", rating: 3, tags: ["小說"], note: "很感動" }),
+  makeBook({ id: "2", title: "甲書", authors: ["Alice"], status: "reading", addedAt: "2026-02-01", tags: ["小說", "翻譯"] }),
+  makeBook({ id: "3", title: "丙書", authors: [], status: "done", addedAt: "2026-03-01", finishedAt: "2026-05-01", rating: 5 }),
+];
+
+const ids = (books: { id: string }[]) => books.map((b) => b.id);
+
+describe("normalizeTag / addTag", () => {
+  it("去掉空白與開頭的 #，空的回傳 null", () => {
+    expect(normalizeTag("  #  推理   小說 ")).toBe("推理 小說");
+    expect(normalizeTag("   ")).toBeNull();
+    expect(normalizeTag("#")).toBeNull();
+  });
+
+  it("太長的標籤會截斷", () => {
+    expect(normalizeTag("a".repeat(50))).toHaveLength(20);
+  });
+
+  it("不分大小寫去重，並限制最多 10 個", () => {
+    expect(addTag(["Fiction"], "fiction")).toEqual(["Fiction"]);
+    expect(addTag(["a"], "b")).toEqual(["a", "b"]);
+    const full = Array.from({ length: 10 }, (_, i) => `t${i}`);
+    expect(addTag(full, "新的")).toBe(full);
+  });
+});
+
+describe("allTags", () => {
+  it("用得多的在前面", () => {
+    expect(allTags(library)).toEqual(["小說", "翻譯"]);
+  });
+});
+
+describe("viewBooks 篩選", () => {
+  it("依狀態篩選", () => {
+    expect(ids(viewBooks(library, { ...base, status: "done" }))).toEqual(["3", "1"]);
+  });
+
+  it("關鍵字搜尋書名、作者（不分大小寫）、心得、標籤", () => {
+    expect(ids(viewBooks(library, { ...base, query: "甲" }))).toEqual(["2"]);
+    expect(ids(viewBooks(library, { ...base, query: "alice" }))).toEqual(["2"]);
+    expect(ids(viewBooks(library, { ...base, query: "感動" }))).toEqual(["1"]);
+    expect(ids(viewBooks(library, { ...base, query: "翻譯" }))).toEqual(["2"]);
+  });
+
+  it("標籤篩選，且可以和狀態、關鍵字一起用", () => {
+    expect(ids(viewBooks(library, { ...base, tag: "小說" }))).toEqual(["2", "1"]);
+    expect(ids(viewBooks(library, { ...base, tag: "小說", status: "done" }))).toEqual(["1"]);
+    expect(ids(viewBooks(library, { ...base, tag: "小說", query: "乙" }))).toEqual(["1"]);
+  });
+
+  it("不會改動原本的陣列順序", () => {
+    const before = ids(library);
+    viewBooks(library, { ...base, sort: "title" });
+    expect(ids(library)).toEqual(before);
+  });
+});
+
+describe("viewBooks 排序", () => {
+  it("最近加入在前", () => {
+    expect(ids(viewBooks(library, base))).toEqual(["3", "2", "1"]);
+  });
+
+  it("依書名（用英文書名測試，中文排序規則各瀏覽器不同）", () => {
+    const books = [
+      makeBook({ id: "c", title: "cherry" }),
+      makeBook({ id: "a", title: "Apple" }),
+      makeBook({ id: "b", title: "banana" }),
+    ];
+    expect(ids(viewBooks(books, { ...base, sort: "title" }))).toEqual(["a", "b", "c"]);
+  });
+
+  it("依完讀日期，沒有日期的排最後", () => {
+    expect(ids(viewBooks(library, { ...base, sort: "finished" }))).toEqual(["3", "1", "2"]);
+  });
+
+  it("依評分，沒評分的排最後", () => {
+    expect(ids(viewBooks(library, { ...base, sort: "rating" }))).toEqual(["3", "1", "2"]);
+  });
+});
