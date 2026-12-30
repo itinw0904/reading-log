@@ -19,6 +19,7 @@ interface Props {
   onRemove: (id: string) => void;
   onUpdateNote: (id: string, note?: string) => void;
   onUpdateFinishedAt: (id: string, finishedAt: string) => void;
+  onChangeCover: (id: string, dataUrl: string) => void;
   onImport: (books: LibraryBook[]) => void;
 }
 
@@ -28,6 +29,7 @@ export default function LibraryPage({
   onRemove,
   onUpdateNote,
   onUpdateFinishedAt,
+  onChangeCover,
   onImport,
 }: Props) {
   const [filter, setFilter] = useState<Filter>("all");
@@ -82,6 +84,7 @@ export default function LibraryPage({
             status={book.status}
             onChangeStatus={(status) => onChangeStatus(book, status)}
             onRemove={() => onRemove(book.id)}
+            onChangeCover={(dataUrl) => onChangeCover(book.id, dataUrl)}
           >
             {book.status === "done" && (
               <FinishedDate

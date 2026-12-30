@@ -18,6 +18,7 @@ export default function App() {
     removeBook,
     updateNote,
     setFinishedAt,
+    setCover,
     importBooks,
     replaceLibrary,
   } = useLibrary();
@@ -49,6 +50,7 @@ export default function App() {
           onRemove={removeBook}
           onUpdateNote={updateNote}
           onUpdateFinishedAt={setFinishedAt}
+          onChangeCover={setCover}
           onImport={importBooks}
         />
       )}

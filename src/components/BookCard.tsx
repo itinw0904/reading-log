@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { STATUS_LABELS } from "../types/book";
 import { plainText, restoreBreaks } from "../utils/text";
 import type { BookSummary, ReadingStatus } from "../types/book";
-import { cleanCover } from "../utils/cover";
+import BookCover from "./BookCover";
 
 function languageName(code: string): string {
   try {
@@ -18,10 +18,11 @@ interface Props {
   status?: ReadingStatus;
   onChangeStatus: (status: ReadingStatus) => void;
   onRemove?: () => void;
+  onChangeCover?: (dataUrl: string) => void;
   children?: ReactNode;
 }
 
-export default function BookCard({ book, status, onChangeStatus, onRemove, children }: Props) {
+export default function BookCard({ book, status, onChangeStatus, onRemove, onChangeCover, children }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const plainIntro = book.description ? plainText(book.description) : "";
   const intro = book.infoLink ? restoreBreaks(plainIntro) : plainIntro;
@@ -36,11 +37,7 @@ export default function BookCard({ book, status, onChangeStatus, onRemove, child
 
   return (
     <li className="book-card">
-      {book.thumbnail ? (
-        <img src={cleanCover(book.thumbnail)} alt={`${book.title} 封面`} />
-      ) : (
-        <div className="book-card__placeholder">無封面</div>
-      )}
+      <BookCover key={book.thumbnail ?? ""} book={book} onChangeCover={onChangeCover} />
       <div className="book-card__body">
         <h3 title={book.title}>{book.title}</h3>
         {book.id.startsWith("manual-") && <span className="book-card__tag">手動新增</span>}
