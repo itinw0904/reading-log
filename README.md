@@ -32,6 +32,10 @@
 
 <img src="docs/scan.jpg" alt="手機掃描書背條碼" width="300">
 
+**書單搜尋、排序與星等評分**（手機版）
+
+<img src="docs/rating.jpg" alt="手機版書單：搜尋、排序與星等評分" width="300">
+
 ## 功能
 
 - **搜尋書籍**：串接 Google Books API，輸入書名或作者即可搜尋（含防抖，避免每打一個字就送一次請求）。
