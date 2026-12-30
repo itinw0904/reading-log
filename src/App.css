@@ -146,7 +146,21 @@
 }
 
 .book-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   min-width: 0;
+}
+
+/* 行內元素在直向排列裡不要撐滿整排 */
+.book-card__body > :is(.book-card__tag, a, .book-info-btn, .cover-upload) {
+  align-self: flex-start;
+}
+
+/* 完讀日期、標籤、心得推到卡片底部，同一排的卡片這一區會對齊 */
+.book-card__extra {
+  margin-top: auto;
+  padding-top: 8px;
 }
 
 .book-card__tag {

@@ -124,7 +124,7 @@ export default function BookCard({ book, status, onChangeStatus, onRemove, onCha
             </dialog>
           </>
         )}
-        {children}
+        {children && <div className="book-card__extra">{children}</div>}
       </div>
     </li>
   );
