@@ -66,13 +66,13 @@ test.describe("我的書單", () => {
     await dialog.getByLabel("心得").fill("很好看");
     await dialog.getByRole("button", { name: "儲存" }).click();
     await expect(dialog).toBeHidden();
-    await expect(card.locator(".review__note")).toHaveText("很好看");
+    await expect(card.locator(".review-dialog__full")).toHaveText("很好看");
 
     await page.reload();
     await page.getByRole("button", { name: /我的書單/ }).click();
     const again = page.getByRole("listitem").filter({ hasText: "已讀的書" });
     await expect(again.getByRole("button", { name: "4 顆星" })).toHaveAttribute("aria-pressed", "true");
-    await expect(again.locator(".review__note")).toHaveText("很好看");
+    await expect(again.locator(".review-dialog__full")).toHaveText("很好看");
   });
 
   test("心得視窗按捨棄不會儲存", async ({ page }) => {
@@ -86,7 +86,7 @@ test.describe("我的書單", () => {
     await expect(dialog.getByLabel("心得")).toHaveValue("原本的心得");
     await dialog.getByLabel("心得").fill("亂寫的");
     await dialog.getByRole("button", { name: "捨棄" }).click();
-    await expect(card.locator(".review__note")).toHaveText("原本的心得");
+    await expect(card.locator(".review-dialog__full")).toHaveText("原本的心得");
 
     // 再打開一次，輸入框會回到已儲存的內容，不是上次捨棄的草稿
     await card.getByRole("button", { name: "編輯心得" }).click();
@@ -104,23 +104,23 @@ test.describe("我的書單", () => {
     await dialog.getByLabel("心得").fill("先存著");
     await dialog.getByRole("button", { name: "存成草稿" }).click();
     await expect(dialog).toBeHidden();
-    await expect(card.locator(".review__note")).toHaveCount(0);
+    await expect(card.locator(".review-dialog__full")).toHaveCount(0);
 
     await card.getByRole("button", { name: "繼續寫心得（有草稿）" }).click();
     await expect(dialog.getByLabel("心得")).toHaveValue("先存著");
     await dialog.getByRole("button", { name: "儲存" }).click();
-    await expect(card.locator(".review__note")).toHaveText("先存著");
+    await expect(card.locator(".review-dialog__full")).toHaveText("先存著");
   });
 
-  test("很長的心得預設收起，按「展開全文」在視窗裡看完整內容", async ({ page }) => {
+  test("有心得的書按「看心得」，在視窗裡讀完整內容", async ({ page }) => {
     await mockNetwork(page);
     const longNote = "這是一段很長的心得。".repeat(20);
     await seedLibrary(page, [{ id: "a", title: "已讀的書", status: "done", note: longNote }]);
     await page.getByRole("button", { name: /我的書單/ }).click();
 
     const card = page.getByRole("listitem").filter({ hasText: "已讀的書" });
-    await expect(card.locator(".review__note--clamped")).toBeVisible();
-    await card.getByRole("button", { name: "展開全文" }).click();
+    await expect(card.locator(".review-dialog__full")).toBeHidden();
+    await card.getByRole("button", { name: "看心得" }).click();
     const full = card.getByRole("dialog", { name: "已讀的書 的完整心得" });
     await expect(full.locator(".review-dialog__full")).toHaveText(longNote);
     await full.getByRole("button", { name: "關閉" }).click();
@@ -139,7 +139,7 @@ test.describe("我的書單", () => {
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await expect(card.getByRole("button", { name: "繼續寫心得（有草稿）" })).toBeVisible();
-    await expect(card.locator(".review__note")).toHaveCount(0);
+    await expect(card.locator(".review-dialog__full")).toHaveCount(0);
 
     // 重新整理後草稿還在
     await page.reload();

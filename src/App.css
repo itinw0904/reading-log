@@ -325,33 +325,10 @@
   border-color: var(--btn-deep);
 }
 
-.review__note {
-  margin: 8px 0 0;
-  padding: 8px 12px;
-  font-size: 14px;
-  white-space: pre-wrap;
-  background: var(--wash);
-  border-radius: 10px;
-}
-
-.review__note--clamped {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
-  line-clamp: 4;
-  overflow: hidden;
-}
-
-.review__more {
-  margin-top: 4px;
-  padding: 6px 0;
-  font: inherit;
-  font-size: 14px;
-  color: var(--btn-deep);
-  background: none;
-  border: 0;
-  text-decoration: underline;
-  cursor: pointer;
+.review__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .finished-date {

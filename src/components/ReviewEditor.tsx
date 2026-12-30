@@ -2,11 +2,6 @@ import { useRef, useState } from "react";
 import type { LibraryBook } from "../types/book";
 import { clearDraft, hasUnsavedDraft, loadDraft, saveDraft } from "../utils/draft";
 
-/** 超過大約 4 行就先收起來，卡片才不會被一篇長心得撐得很高。 */
-function isLong(note: string): boolean {
-  return note.length > 70 || note.split("\n").length > 4;
-}
-
 interface Props {
   book: LibraryBook;
   onSave: (note?: string) => void;
@@ -57,31 +52,30 @@ export default function ReviewEditor({ book, onSave }: Props) {
 
   return (
     <div className="review">
-      <button type="button" className="review__toggle" onClick={open}>
-        {pending ? "繼續寫心得（有草稿）" : book.note ? "編輯心得" : "寫心得"}
-      </button>
-      {book.note && (
-        <>
-          <p className="review__note review__note--clamped">{book.note}</p>
-          {isLong(book.note) && (
-            <button type="button" className="review__more" onClick={() => readRef.current?.showModal()}>
-              展開全文
-            </button>
-          )}
-        </>
-      )}
+      <div className="review__buttons">
+        {book.note && (
+          <button type="button" className="review__toggle" onClick={() => readRef.current?.showModal()}>
+            看心得
+          </button>
+        )}
+        <button type="button" className="review__toggle" onClick={open}>
+          {pending ? "繼續寫心得（有草稿）" : book.note ? "編輯心得" : "寫心得"}
+        </button>
+      </div>
 
-      <dialog ref={readRef} className="review-dialog" aria-label={`${book.title} 的完整心得`}>
-        <div className="review-dialog__form">
-          <h3>{book.title}</h3>
-          <div className="review-dialog__full">{book.note}</div>
-          <div className="review-dialog__actions">
-            <button type="button" onClick={() => readRef.current?.close()}>
-              關閉
-            </button>
+      {book.note && (
+        <dialog ref={readRef} className="review-dialog" aria-label={`${book.title} 的完整心得`}>
+          <div className="review-dialog__form">
+            <h3>{book.title}</h3>
+            <div className="review-dialog__full">{book.note}</div>
+            <div className="review-dialog__actions">
+              <button type="button" onClick={() => readRef.current?.close()}>
+                關閉
+              </button>
+            </div>
           </div>
-        </div>
-      </dialog>
+        </dialog>
+      )}
 
       <dialog ref={dialogRef} className="review-dialog" aria-label={`${book.title} 的心得`}>
         <form
