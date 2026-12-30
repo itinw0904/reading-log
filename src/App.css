@@ -290,6 +290,15 @@
   box-shadow: 0 0 0 3px var(--wash);
 }
 
+.review-dialog__full {
+  max-height: 60vh;
+  overflow-y: auto;
+  font-size: 16px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .review-dialog__actions {
   display: flex;
   flex-wrap: wrap;

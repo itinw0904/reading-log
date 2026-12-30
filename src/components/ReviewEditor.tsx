@@ -21,7 +21,7 @@ export default function ReviewEditor({ book, onSave }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [draft, setDraft] = useState("");
   const [restored, setRestored] = useState(false);
-  const [expanded, setExpanded] = useState(false);
+  const readRef = useRef<HTMLDialogElement>(null);
   const [pending, setPending] = useState(() => hasUnsavedDraft(loadDraft(book.id), book.note));
 
   function open() {
@@ -62,14 +62,26 @@ export default function ReviewEditor({ book, onSave }: Props) {
       </button>
       {book.note && (
         <>
-          <p className={`review__note${expanded ? "" : " review__note--clamped"}`}>{book.note}</p>
+          <p className="review__note review__note--clamped">{book.note}</p>
           {isLong(book.note) && (
-            <button type="button" className="review__more" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-              {expanded ? "收合" : "展開全文"}
+            <button type="button" className="review__more" onClick={() => readRef.current?.showModal()}>
+              展開全文
             </button>
           )}
         </>
       )}
+
+      <dialog ref={readRef} className="review-dialog" aria-label={`${book.title} 的完整心得`}>
+        <div className="review-dialog__form">
+          <h3>{book.title}</h3>
+          <div className="review-dialog__full">{book.note}</div>
+          <div className="review-dialog__actions">
+            <button type="button" onClick={() => readRef.current?.close()}>
+              關閉
+            </button>
+          </div>
+        </div>
+      </dialog>
 
       <dialog ref={dialogRef} className="review-dialog" aria-label={`${book.title} 的心得`}>
         <form
