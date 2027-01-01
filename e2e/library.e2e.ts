@@ -405,7 +405,7 @@ test.describe("我的書櫃", () => {
     await expect(page.getByRole("heading", { name: "科幻／奇幻", level: 2 })).toBeVisible();
   });
 
-  test("主人可以調整類別順序（上下箭頭與拖曳），重新整理後仍保留", async ({ page }) => {
+  test("主人可以調整類別順序（方向鍵與拖曳），重新整理後仍保留", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await seedLibrary(page, [
       { id: "h", title: "歷史書", categories: ["History"] },
@@ -421,14 +421,15 @@ test.describe("我的書櫃", () => {
     const dialog = page.getByRole("dialog", { name: "調整類別順序" });
     const labels = () => dialog.locator(".cat-order__label").allTextContents();
     const before = await labels();
-    // 用箭頭把最後一個移到最前面
+    // 用方向鍵把最後一個移到最前面
     const last = before[before.length - 1];
-    await dialog.getByRole("button", { name: `「${last}」往上移` }).click();
-    await dialog.getByRole("button", { name: `「${last}」往上移` }).click();
+    const grip = dialog.getByRole("button", { name: new RegExp(`調整「${last}」的順序`) });
+    await grip.focus();
+    for (let k = 0; k < before.length - 1; k++) await page.keyboard.press("ArrowUp");
     expect((await labels())[0]).toBe(last);
 
     // 拖曳：把第一個的把手拖到第三列
-    const handle = dialog.getByRole("img", { name: new RegExp(`拖曳調整「${last}」`) });
+    const handle = dialog.getByRole("button", { name: new RegExp(`調整「${last}」的順序`) });
     const rows = dialog.locator(".cat-order__item");
     const hb = (await handle.boundingBox())!;
     const target = (await rows.nth(2).boundingBox())!;

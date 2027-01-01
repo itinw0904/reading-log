@@ -7,7 +7,8 @@ import PageTitle from "../components/PageTitle";
 import ReviewReader from "../components/ReviewReader";
 import { openBookYellow, twoBooks } from "../assets/illustrations";
 import { fetchPublicLibrary } from "../lib/publicLibrary";
-import { viewBooks } from "../utils/library";
+import { SORT_LABELS, viewBooks } from "../utils/library";
+import type { SortKey } from "../utils/library";
 import { STATUS_LABELS } from "../types/book";
 import type { LibraryBook, ReadingStatus } from "../types/book";
 
@@ -36,6 +37,7 @@ export default function PublicView({ slug }: { slug: string }) {
   // null = 還沒自己選：預設看「已讀」，但如果一本已讀的都沒有就看全部
   const [picked, setPicked] = useState<Filter | null>(null);
   const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<SortKey>("finished");
 
   // 分頁標題與「加入主畫面」的名稱：讀者看到的是「{代號}的書櫃」
   useEffect(() => {
@@ -68,8 +70,9 @@ export default function PublicView({ slug }: { slug: string }) {
   const filter: Filter =
     picked ?? (library?.some((b) => b.status === "done") ? "done" : "all");
 
+  const isFiltered = filter !== "all" || query.trim() !== "";
   const books = library
-    ? viewBooks(library, { status: filter, query, tag: null, sort: "finished" })
+    ? viewBooks(library, { status: filter, query, tag: null, sort })
     : [];
 
   return (
@@ -130,7 +133,28 @@ export default function PublicView({ slug }: { slug: string }) {
                   placeholder="搜尋書名、作者"
                   aria-label="搜尋書櫃"
                 />
+                <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} aria-label="排序方式">
+                  {(Object.keys(SORT_LABELS) as SortKey[]).map((k) => (
+                    <option key={k} value={k}>
+                      排序：{SORT_LABELS[k]}
+                    </option>
+                  ))}
+                </select>
               </div>
+              {isFiltered && (
+                <p className="library-count">
+                  顯示 {books.length} / {library.length} 本
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPicked("all");
+                      setQuery("");
+                    }}
+                  >
+                    清除條件
+                  </button>
+                </p>
+              )}
               {books.length === 0 && <p>沒有符合條件的書。</p>}
               <CategoryGroups
                 books={books}

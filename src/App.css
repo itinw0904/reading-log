@@ -1678,6 +1678,12 @@
   user-select: none;
 }
 
+.cat-order__handle:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
 .cat-order__label {
   flex: 1;
   min-width: 0;
@@ -1685,19 +1691,4 @@
   text-align: left;
 }
 
-.cat-order__item button {
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  font: inherit;
-  color: var(--ink);
-  background: none;
-  border: 1.5px solid var(--line);
-  border-radius: 8px;
-  cursor: pointer;
-}
 
-.cat-order__item button:disabled {
-  opacity: 0.35;
-  cursor: default;
-}

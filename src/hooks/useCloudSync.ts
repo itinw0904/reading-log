@@ -48,6 +48,7 @@ export function useCloudSync({ userId, library, replaceLibrary }: Options) {
   const [status, setStatus] = useState<SyncStatus>("off");
   const synced = useRef(new Map<string, string>()); // id -> 上次同步的內容
   const ready = useRef(false);
+  const hadUser = useRef(false); // 這次開啟 App 後是否登入過（網頁剛載入時 userId 也是空的，不能當成登出）
   const libraryRef = useRef(library);
   const [tick, setTick] = useState(0); // 拉取完成後，觸發一次比對上傳
 
@@ -96,9 +97,16 @@ export function useCloudSync({ userId, library, replaceLibrary }: Options) {
     if (!supabase || !userId) {
       ready.current = false;
       synced.current = new Map();
-      localStorage.removeItem(SYNC_USER_KEY); // 登出後的本機修改，下次登入時要合併而不是被覆蓋
+      // 只有「真的登出」才清除記號（登出後的本機修改，下次登入時要合併而不是被覆蓋）。
+      // 網頁剛載入、還在讀取登入狀態時 userId 也是空的，這時清掉會讓每次重整都被當成第一次登入，
+      // 進而把其他裝置已刪除的書又傳回雲端。
+      if (hadUser.current) {
+        hadUser.current = false;
+        localStorage.removeItem(SYNC_USER_KEY);
+      }
       return;
     }
+    hadUser.current = true;
     ready.current = false;
     void Promise.resolve().then(() => {
       setStatus("syncing");
