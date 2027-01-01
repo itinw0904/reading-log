@@ -275,6 +275,25 @@ test.describe("我的書單", () => {
     await expect(card.getByRole("alert")).toHaveCount(0);
   });
 
+  test("可以編輯書名和作者，重新整理後仍保留", async ({ page }) => {
+    await seedLibrary(page, [{ id: "e1", title: "舊書名" }]);
+    await page.getByRole("button", { name: /我的書單/ }).click();
+
+    const card = page.getByRole("listitem").filter({ hasText: "舊書名" });
+    await card.getByRole("button", { name: "編輯書名／作者" }).click();
+    const dialog = page.getByRole("dialog", { name: /編輯.*書名與作者/ });
+    await dialog.getByLabel("書名", { exact: true }).fill("新書名");
+    await dialog.getByLabel(/^作者/).fill("王小明、李大華");
+    await dialog.getByRole("button", { name: "儲存" }).click();
+
+    const edited = page.getByRole("listitem").filter({ hasText: "新書名" });
+    await expect(edited).toContainText("王小明、李大華");
+
+    await page.reload();
+    await page.getByRole("button", { name: /我的書單/ }).click();
+    await expect(page.getByRole("listitem").filter({ hasText: "新書名" })).toContainText("王小明、李大華");
+  });
+
   test("往下捲之後出現「回到頂端」，按下會回到最上面", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 700 });
     await seedLibrary(

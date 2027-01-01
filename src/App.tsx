@@ -40,6 +40,7 @@ function OwnerApp() {
     setAllPublic,
     setFinishedAt,
     setCover,
+    setInfo,
     importBooks,
     replaceLibrary,
   } = useLibrary();
@@ -96,6 +97,7 @@ function OwnerApp() {
           onUpdateReview={updateReview}
           onUpdateFinishedAt={setFinishedAt}
           onChangeCover={setCover}
+          onEditInfo={setInfo}
           onImport={importBooks}
           userId={user?.id}
           onSetPublic={setPublic}

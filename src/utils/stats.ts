@@ -29,6 +29,13 @@ export function monthlyDone(library: LibraryBook[], year: number): MonthCount[] 
   return [...counts.entries()].map(([month, count]) => ({ month, count }));
 }
 
+/** 指定年份讀完的書。 */
+export function doneInYear(library: LibraryBook[], year: number): LibraryBook[] {
+  return library.filter(
+    (b) => b.status === "done" && b.finishedAt && new Date(b.finishedAt).getFullYear() === year
+  );
+}
+
 /** 可選的年份：從最早讀完的那年到今年，新的在前（至少有今年）。 */
 export function doneYears(library: LibraryBook[], now: Date = new Date()): number[] {
   const thisYear = now.getFullYear();

@@ -6,6 +6,7 @@ import type { BookSummary, ReadingStatus } from "../types/book";
 import BookCover from "./BookCover";
 import CoverUpload from "./CoverUpload";
 import { coverSources } from "../utils/cover";
+import EditBookInfo from "./EditBookInfo";
 
 function languageName(code: string): string {
   try {
@@ -24,6 +25,7 @@ interface Props {
   onChangeStatus?: (status: ReadingStatus) => void;
   onRemove?: () => void;
   onChangeCover?: (dataUrl: string) => void;
+  onEditInfo?: (info: { title: string; authors: string[] }) => void;
   /** 顯示在作者下方（例如「看心得」）。 */
   belowAuthors?: ReactNode;
   children?: ReactNode;
@@ -35,6 +37,7 @@ export default function BookCard({
   onChangeStatus,
   onRemove,
   onChangeCover,
+  onEditInfo,
   belowAuthors,
   children,
 }: Props) {
@@ -142,6 +145,9 @@ export default function BookCard({
                 </div>
               </dialog>
             </>
+          )}
+          {onEditInfo && (
+            <EditBookInfo title={book.title} authors={book.authors} onSave={onEditInfo} />
           )}
           {onRemove && (
             <button type="button" className="book-info-btn" onClick={onRemove}>

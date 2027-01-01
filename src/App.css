@@ -1245,3 +1245,29 @@
     justify-self: end;
   }
 }
+
+/* 卡片內容置中，但跳出的視窗（看心得、編輯心得、書籍資訊）文字維持靠左 */
+.review-dialog,
+.book-dialog {
+  text-align: left;
+}
+
+/* 編輯書名／作者視窗 */
+.edit-info label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.9rem;
+  text-align: left;
+}
+.edit-info input {
+  font: inherit;
+  padding: 8px 10px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+}
+.edit-info input:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}

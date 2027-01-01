@@ -15,12 +15,13 @@ import {
 import EmptyState from "../components/EmptyState";
 import PageTitle from "../components/PageTitle";
 import { booksRow, openBookYellow } from "../assets/illustrations";
-import { categoryShare, doneYears, monthlyDone } from "../utils/stats";
+import { categoryShare, doneInYear, doneYears, monthlyDone } from "../utils/stats";
 import type { LibraryBook } from "../types/book";
 
 // 圓餅圖色票：前四個是指定的色票，後兩個是相鄰色的中間色
-const COLORS = ["#ddeb9d", "#a0c878", "#27667b", "#143d60", "#bed98a", "#64977a"];
-const OUTLINE = "#57595b";
+const COLORS = ["#fbfdd8", "#cfd661", "#53a2c7", "#324e90", "#e3e89a", "#8fc0d9"];
+// 色塊之間用淺灰細線分隔（不用黑線）
+const OUTLINE = "#b9bbbd";
 
 interface Props {
   library: LibraryBook[];
@@ -42,7 +43,8 @@ export default function StatsPage({ library }: Props) {
   const selectedYear = years.includes(year) ? year : years[0];
   const months = monthlyDone(library, selectedYear);
   const yearTotal = months.reduce((sum, m) => sum + m.count, 0);
-  const categories = categoryShare(library);
+  const yearBooks = doneInYear(library, selectedYear);
+  const categories = categoryShare(yearBooks);
 
   return (
     <main className="page">
@@ -77,7 +79,10 @@ export default function StatsPage({ library }: Props) {
 
       <section className="chart-block">
         <h2>分類占比</h2>
-        <p className="chart-range">書櫃中全部 {library.length} 本書</p>
+        <p className="chart-range">{selectedYear} 年讀完的 {yearBooks.length} 本書</p>
+        {yearBooks.length === 0 ? (
+          <p>這一年還沒有讀完的書。</p>
+        ) : (
         <div className="chart chart--pie">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
@@ -88,7 +93,7 @@ export default function StatsPage({ library }: Props) {
                 cy="42%"
                 outerRadius="70%"
                 stroke={OUTLINE}
-                strokeWidth={1.5}
+                strokeWidth={1}
               >
                 {categories.map((_, i) => (
                   <Cell key={i} fill={COLORS[i % COLORS.length]} />
@@ -103,6 +108,7 @@ export default function StatsPage({ library }: Props) {
             </PieChart>
           </ResponsiveContainer>
         </div>
+        )}
       </section>
     </main>
   );

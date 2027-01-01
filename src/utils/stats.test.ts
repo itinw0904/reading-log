@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { categoryShare, doneYears, monthlyDone } from "./stats";
+import { categoryShare, doneInYear, doneYears, monthlyDone } from "./stats";
 import { makeBook } from "./testHelpers";
 
 // 用本地時間的中午，避免時區讓日期跨月
@@ -71,5 +71,16 @@ describe("categoryShare", () => {
     const result = categoryShare(library);
     expect(result).toHaveLength(6);
     expect(result[5]).toEqual({ name: "其他", value: 2 });
+  });
+});
+
+describe("doneInYear", () => {
+  it("只留下該年讀完的書", () => {
+    const library = [
+      makeBook({ id: "a", status: "done", finishedAt: at(2026, 3, 5) }),
+      makeBook({ id: "b", status: "done", finishedAt: at(2025, 12, 31) }),
+      makeBook({ id: "c", status: "reading" }),
+    ];
+    expect(doneInYear(library, 2026).map((b) => b.id)).toEqual(["a"]);
   });
 });
