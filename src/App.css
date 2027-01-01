@@ -233,9 +233,8 @@
 }
 
 .book-card__actions select {
+  border-color: var(--line);
   color: var(--ink);
-  background-color: #d6fb61; /* 閱讀狀態用螢光綠 */
-  border-color: #d6fb61;
 }
 
 /* ---------- 心得、完讀日期 ---------- */
