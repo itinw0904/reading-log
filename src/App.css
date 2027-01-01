@@ -853,6 +853,12 @@
   background: #d6fb61;
 }
 
+.footer a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* ---------- 響應式 ---------- */
 @media (max-width: 480px) {
   .page {

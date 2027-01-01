@@ -195,7 +195,12 @@ export default function PublicView({ slug }: { slug: string }) {
         </Suspense>
       )}
 
-      <footer className="footer">書籍資料來源：Google Books</footer>
+      <footer className="footer">
+        書籍資料來源：
+        <a href="https://books.google.com/" target="_blank" rel="noreferrer">
+          Google Books
+        </a>
+      </footer>
       <BackToTop />
     </>
   );
