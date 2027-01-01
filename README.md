@@ -32,9 +32,9 @@
 
 <img src="docs/scan.jpg" alt="手機掃描書背條碼" width="300">
 
-**書單搜尋與排序**（手機版）
+**書單卡片：換封面、看心得、編輯心得**（手機版）
 
-<img src="docs/rating.jpg" alt="手機版書單：搜尋與排序" width="300">
+<img src="docs/mobile-library.jpg" alt="手機版書單：書籍卡片與心得按鈕" width="300">
 
 ## 功能
 
