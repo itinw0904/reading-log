@@ -67,7 +67,7 @@ function OwnerApp() {
           aria-current={page === "library"}
           onClick={() => setPage("library")}
         >
-          我的書櫃（{library.length}）
+          我的書櫃
         </button>
         <button
           type="button"

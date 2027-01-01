@@ -88,7 +88,7 @@ export default function PublicView({ slug }: { slug: string }) {
           aria-current={page === "library"}
           onClick={() => setPage("library")}
         >
-          書櫃{library ? `（${library.length}）` : ""}
+          書櫃
         </button>
         <button
           type="button"
@@ -167,7 +167,6 @@ export default function PublicView({ slug }: { slug: string }) {
                   <BookCard
                     key={book.id}
                     book={book}
-                    status={book.status}
                     belowAuthors={<ReviewReader book={book} />}
                   >
                     {book.status === "done" && book.finishedAt && (

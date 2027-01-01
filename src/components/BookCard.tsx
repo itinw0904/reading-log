@@ -69,9 +69,6 @@ export default function BookCard({
         </p>
         {belowAuthors && <div className="book-card__below-authors">{belowAuthors}</div>}
         <div className="book-card__actions">
-          {!onChangeStatus && status && (
-            <span className="book-card__status">{STATUS_LABELS[status]}</span>
-          )}
           {onChangeStatus && (
             <select
               value={status ?? ""}

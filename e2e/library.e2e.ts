@@ -11,7 +11,7 @@ test.describe("搜尋與加入書櫃", () => {
     await expect(card).toBeVisible();
 
     await card.getByLabel("閱讀狀態").selectOption("想讀");
-    await expect(page.getByRole("button", { name: "我的書櫃（1）" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "我的書櫃" })).toBeVisible();
 
     await page.reload();
     await page.getByRole("button", { name: /我的書櫃/ }).click();

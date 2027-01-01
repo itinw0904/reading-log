@@ -200,6 +200,10 @@
   margin-top: 8px;
 }
 
+.book-card__actions:empty {
+  display: none;
+}
+
 .book-card__actions select {
   flex: none;
   min-width: 5.5em;
@@ -1009,15 +1013,6 @@
 
 
 /* ---------- 瀏覽模式、分享設定 ---------- */
-.book-card__status {
-  font-size: 14px;
-  color: var(--ink);
-  text-decoration: underline;
-  text-decoration-color: #d6fb61; /* 螢光筆底線 */
-  text-decoration-thickness: 3px;
-  text-underline-offset: 3px;
-}
-
 .public-date {
   margin: 0 0 4px;
   font-size: 13px;
@@ -1088,11 +1083,15 @@
   font: inherit;
   font-size: 14px;
   color: var(--ink);
-  background: linear-gradient(#d6fb61, #d6fb61) no-repeat left 16px bottom 11px / 0 6px;
+  background: none;
   border: none;
   border-radius: 0;
   cursor: pointer;
-  transition: background-size 0.2s ease;
+  /* 平常就有細底線，提示「可以點」；游標移上去變成螢光綠粗底線（和右邊類別選單一樣） */
+  text-decoration: underline;
+  text-decoration-color: var(--soft);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 
 .share__form button:hover:not(:disabled),
@@ -1101,7 +1100,8 @@
 .share__form button:focus-visible,
 .share__link button:focus-visible,
 .share__bulk button:focus-visible {
-  background-size: calc(100% - 32px) 6px;
+  text-decoration-color: #d6fb61;
+  text-decoration-thickness: 3px;
 }
 
 .share__form button:disabled,
