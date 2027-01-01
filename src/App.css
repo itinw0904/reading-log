@@ -1351,3 +1351,20 @@
   margin-right: auto;
   margin-left: auto;
 }
+
+/* ---------- 手機／平板：頁面標題、分類、置頂導覽列都置中 ---------- */
+.nav {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.page-title,
+.filters {
+  justify-content: center;
+}
+
+@media (max-width: 1023px) {
+  .nav .account {
+    margin-left: 0;
+  }
+}

@@ -48,7 +48,9 @@ export default function LibraryPage({
   onSetPublic,
   onSetAllPublic,
 }: Props) {
-  const [filter, setFilter] = useState<Filter>("all");
+  // 沒點過分類時，預設看「已讀」；書櫃裡還沒有已讀的書就看全部。
+  const [picked, setFilter] = useState<Filter | null>(null);
+  const filter: Filter = picked ?? (library.some((b) => b.status === "done") ? "done" : "all");
   const fileRef = useRef<HTMLInputElement>(null);
   const [backupMsg, setBackupMsg] = useState<{ text: string; error: boolean } | null>(null);
   const [query, setQuery] = useState("");

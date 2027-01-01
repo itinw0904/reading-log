@@ -230,6 +230,8 @@ test.describe("我的書櫃", () => {
     ]);
     await page.getByRole("button", { name: /我的書櫃/ }).click();
     const cards = page.getByRole("listitem");
+    await expect(cards).toHaveCount(1); // 預設只看已讀
+    await page.getByRole("button", { name: "全部", exact: true }).click();
     await expect(cards).toHaveCount(3);
 
     await page.getByLabel("搜尋我的書櫃").fill("羅貫中");
@@ -307,6 +309,24 @@ test.describe("我的書櫃", () => {
     await page.reload();
     await page.getByRole("button", { name: /我的書櫃/ }).click();
     await expect(page.getByRole("listitem").filter({ hasText: "新書名" })).toContainText("王小明、李大華");
+  });
+
+  test("我的書櫃預設只看已讀，按「全部」看到所有書；沒有已讀的書時預設看全部", async ({ page }) => {
+    await seedLibrary(page, [
+      { id: "d", title: "讀完的書", status: "done", finishedAt: "2026-03-05T04:00:00.000Z" },
+      { id: "w", title: "想讀的書", status: "want" },
+    ]);
+    await page.getByRole("button", { name: /我的書櫃/ }).click();
+    await expect(page.getByRole("button", { name: "已讀", exact: true })).toHaveClass(/active/);
+    await expect(page.locator(".book-card__body > h3")).toHaveText(["讀完的書"]);
+
+    await page.getByRole("button", { name: "全部", exact: true }).click();
+    await expect(page.getByRole("listitem")).toHaveCount(2);
+
+    await seedLibrary(page, [{ id: "w", title: "想讀的書", status: "want" }]);
+    await page.getByRole("button", { name: /我的書櫃/ }).click();
+    await expect(page.getByRole("button", { name: "全部", exact: true })).toHaveClass(/active/);
+    await expect(page.getByRole("listitem")).toHaveCount(1);
   });
 
   test("點封面會跳出大圖視窗，可以關閉", async ({ page }) => {
