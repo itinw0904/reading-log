@@ -1271,3 +1271,56 @@
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
+
+/* 點封面放大 */
+.cover-zoom__btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  border-radius: 6px;
+}
+.cover-zoom__btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.cover-zoom {
+  padding: 0;
+  border: 2px solid var(--frame);
+  border-radius: 10px;
+  background: #fff;
+  max-width: min(92vw, 560px);
+  max-height: 92vh;
+  overflow: hidden;
+  cursor: zoom-out;
+}
+.cover-zoom::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+.book-card .cover-zoom__img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 88vh;
+  margin: 0 auto;
+  background: #fff;
+  border-radius: 0;
+}
+.cover-zoom__close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--frame);
+  background: #d6fb61;
+  color: var(--ink);
+  cursor: pointer;
+}
+.book-card .cover-zoom__img {
+  min-width: min(260px, 80vw);
+}

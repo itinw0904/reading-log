@@ -122,6 +122,17 @@ test.describe("瀏覽模式", () => {
     await expect(page.getByText("這裡還沒有公開的書。")).toBeVisible();
   });
 
+  test("預設依完讀日期排序，最近讀完的在最前面", async ({ page }) => {
+    await mockNetwork(page);
+    await mockPublicLibrary(page, [
+      publicBook("o", "舊的書", { finishedAt: "2025-01-10T04:00:00.000Z" }),
+      publicBook("n", "新的書", { finishedAt: "2026-06-20T04:00:00.000Z" }),
+      publicBook("m", "中間的書", { finishedAt: "2025-09-01T04:00:00.000Z" }),
+    ]);
+    await page.goto("/?view=yiting");
+    await expect(page.getByRole("listitem").locator("h3")).toHaveText(["新的書", "中間的書", "舊的書"]);
+  });
+
   test("讀取失敗時顯示錯誤訊息", async ({ page }) => {
     await mockNetwork(page);
     await mockPublicLibrary(page, { status: 500 });

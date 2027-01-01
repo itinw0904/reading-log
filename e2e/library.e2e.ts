@@ -294,6 +294,17 @@ test.describe("我的書單", () => {
     await expect(page.getByRole("listitem").filter({ hasText: "新書名" })).toContainText("王小明、李大華");
   });
 
+  test("點封面會跳出大圖視窗，可以關閉", async ({ page }) => {
+    await seedLibrary(page, [{ id: "z1", title: "放大書", thumbnail: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==" }]);
+    await page.getByRole("button", { name: /我的書單/ }).click();
+
+    await page.getByRole("button", { name: "放大「放大書」封面" }).click();
+    const dialog = page.getByRole("dialog", { name: "放大書 封面大圖" });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "關閉" }).click();
+    await expect(dialog).toBeHidden();
+  });
+
   test("往下捲之後出現「回到頂端」，按下會回到最上面", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 700 });
     await seedLibrary(

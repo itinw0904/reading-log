@@ -20,8 +20,6 @@ import type { LibraryBook } from "../types/book";
 
 // 圓餅圖色票：前四個是指定的色票，後兩個是相鄰色的中間色
 const COLORS = ["#fbfdd8", "#cfd661", "#53a2c7", "#324e90", "#e3e89a", "#8fc0d9"];
-// 色塊之間用淺灰細線分隔（不用黑線）
-const OUTLINE = "#b9bbbd";
 
 interface Props {
   library: LibraryBook[];
@@ -92,8 +90,7 @@ export default function StatsPage({ library }: Props) {
                 nameKey="name"
                 cy="42%"
                 outerRadius="70%"
-                stroke={OUTLINE}
-                strokeWidth={1}
+                stroke="none"
               >
                 {categories.map((_, i) => (
                   <Cell key={i} fill={COLORS[i % COLORS.length]} />

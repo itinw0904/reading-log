@@ -54,7 +54,7 @@ export default function PublicView({ slug }: { slug: string }) {
     picked ?? (library?.some((b) => b.status === "done") ? "done" : "all");
 
   const books = library
-    ? viewBooks(library, { status: filter, query, tag: null, sort: "added" })
+    ? viewBooks(library, { status: filter, query, tag: null, sort: "finished" })
     : [];
 
   return (
