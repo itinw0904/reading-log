@@ -84,7 +84,7 @@ export default function PublicView({ slug }: { slug: string }) {
       )}
 
       {library && page === "library" && (
-        <main className="page">
+        <main className="page page--center">
           <PageTitle icon={twoBooks}>{slug} 的書單</PageTitle>
 
           {library.length === 0 ? (
@@ -108,7 +108,7 @@ export default function PublicView({ slug }: { slug: string }) {
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="搜尋書名、作者、心得"
+                  placeholder="搜尋書名、作者"
                   aria-label="搜尋書單"
                 />
               </div>
@@ -119,7 +119,7 @@ export default function PublicView({ slug }: { slug: string }) {
                     key={book.id}
                     book={book}
                     status={book.status}
-                    belowTitle={<ReviewReader book={book} />}
+                    belowAuthors={<ReviewReader book={book} />}
                   >
                     {book.status === "done" && book.finishedAt && (
                       <p className="public-date">

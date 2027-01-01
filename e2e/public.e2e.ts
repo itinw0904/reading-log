@@ -83,6 +83,23 @@ test.describe("瀏覽模式", () => {
     await expect(page.getByText("手動新增")).toHaveCount(0);
   });
 
+  test("電腦版標題、分類與搜尋框置中，搜尋框提示不含「心得」", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await mockNetwork(page);
+    await mockPublicLibrary(page, BOOKS);
+    await page.goto("/?view=yiting");
+
+    const search = page.getByLabel("搜尋書單");
+    await expect(search).toHaveAttribute("placeholder", "搜尋書名、作者");
+    const box = await search.boundingBox();
+    expect(Math.abs(box!.x + box!.width / 2 - 640)).toBeLessThan(4);
+
+    const all = await page.getByRole("button", { name: "全部" }).boundingBox();
+    const done = await page.getByRole("button", { name: "已讀" }).boundingBox();
+    const mid = (all!.x + done!.x + done!.width) / 2;
+    expect(Math.abs(mid - 640)).toBeLessThan(4);
+  });
+
   test("沒有公開的書時顯示說明", async ({ page }) => {
     await mockNetwork(page);
     await mockPublicLibrary(page, []);

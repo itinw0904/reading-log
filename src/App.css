@@ -233,8 +233,9 @@
 }
 
 .book-card__actions select {
-  border-color: var(--line);
   color: var(--ink);
+  background-color: #d6fb61; /* 閱讀狀態用螢光綠 */
+  border-color: #d6fb61;
 }
 
 /* ---------- 心得、完讀日期 ---------- */
@@ -1013,8 +1014,8 @@
 .book-card__status {
   padding: 4px 12px;
   font-size: 14px;
-  color: var(--btn-deep);
-  background: var(--wash);
+  color: var(--ink);
+  background: #d6fb61;
   border-radius: 999px;
 }
 
@@ -1147,8 +1148,18 @@
 
 /* ---------- 電腦版：搜尋頁置中、不顯示掃條碼（用滑鼠的大螢幕） ---------- */
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  .page--search .page-title {
+  .page--search .page-title,
+  .page--center .page-title {
     justify-content: center;
+  }
+
+  .page--center .filters {
+    justify-content: center;
+  }
+
+  .page--center .library-tools {
+    margin-right: auto;
+    margin-left: auto;
   }
 
   .page--search .search-row,
@@ -1167,7 +1178,8 @@
   }
 }
 
-/* 「看心得」放在書名正下方 */
-.book-card__below-title {
-  margin-top: 2px;
+/* 「看心得」放在作者下方；固定留一行高度，同一排的卡片才會對齊 */
+.book-card__below-authors {
+  min-height: 28px;
+  margin-top: 6px;
 }

@@ -98,7 +98,7 @@ export default function LibraryPage({
   }
 
   return (
-    <main className="page">
+    <main className="page page--center">
       <PageTitle icon={twoBooks}>我的書單</PageTitle>
 
       <div className="filters">
@@ -120,7 +120,7 @@ export default function LibraryPage({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜尋書名、作者、心得"
+            placeholder="搜尋書名、作者"
             aria-label="搜尋我的書單"
           />
           <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} aria-label="排序方式">
@@ -156,7 +156,7 @@ export default function LibraryPage({
             onChangeStatus={(status) => onChangeStatus(book, status)}
             onRemove={() => handleRemove(book)}
             onChangeCover={(dataUrl) => onChangeCover(book.id, dataUrl)}
-            belowTitle={<ReviewReader book={book} />}
+            belowAuthors={<ReviewReader book={book} />}
           >
             {book.status === "done" && (
               <FinishedDate
