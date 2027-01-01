@@ -18,6 +18,22 @@ test.describe("搜尋與加入書櫃", () => {
     await expect(page.getByRole("listitem").filter({ hasText: "三體" })).toBeVisible();
   });
 
+  test("搜尋結果加入書櫃前可以自己輸入分類，加入後依該類別分組", async ({ page }) => {
+    await mockNetwork(page);
+    await page.goto("/");
+
+    await page.getByLabel("搜尋書籍").fill("劉慈欣");
+    const card = page.getByRole("listitem").filter({ hasText: "三體" });
+    await card.getByLabel(/^分類/).fill("我的科幻");
+    await card.getByLabel("閱讀狀態").selectOption("想讀");
+    // 加入後就不再顯示分類輸入框
+    await expect(card.getByLabel(/^分類/)).toHaveCount(0);
+
+    await page.getByRole("button", { name: /我的書櫃/ }).click();
+    await page.getByRole("button", { name: "全部", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "我的科幻", level: 2 })).toBeVisible();
+  });
+
   test("輸入 ISBN 會改用 isbn: 精準查詢", async ({ page }) => {
     const queries = await mockNetwork(page);
     await page.goto("/");
@@ -75,6 +91,20 @@ test.describe("搜尋與加入書櫃", () => {
     expect(first && last).toBeTruthy();
     const center = (first!.x + last!.x + last!.width) / 2;
     expect(Math.abs(center - 640)).toBeLessThan(4);
+  });
+
+  test("電腦版：統計頁標題和圖表區塊置中對齊", async ({ page }) => {
+    await mockNetwork(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await seedLibrary(page, [{ id: "d", title: "讀完的書", status: "done", finishedAt: "2026-03-05T04:00:00.000Z" }]);
+    await page.getByRole("button", { name: "統計" }).click();
+    const title = await page.locator(".page-title").boundingBox();
+    const block = await page.locator(".chart-block").first().boundingBox();
+    expect(title && block).toBeTruthy();
+    const c1 = title!.x + title!.width / 2;
+    const c2 = block!.x + block!.width / 2;
+    expect(Math.abs(c1 - 640)).toBeLessThan(4);
+    expect(Math.abs(c2 - 640)).toBeLessThan(4);
   });
 
   test("手機版：標題與搜尋框置中，「掃條碼」和「手動新增」文字並排在搜尋框下方", async ({ page }) => {
@@ -385,6 +415,12 @@ test.describe("我的書櫃", () => {
     await page.getByRole("button", { name: "全部", exact: true }).click();
     await expect(page.getByRole("heading", { name: "歷史", level: 2 })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "類別選單" })).toBeHidden();
+
+    // 改用右下角浮動按鈕：點開列出類別，點類別會跳過去並收起
+    await page.getByRole("button", { name: "類別選單" }).click();
+    await page.getByRole("list", { name: "跳到類別" }).getByRole("button", { name: /^小說/ }).click();
+    await expect(page.getByRole("list", { name: "跳到類別" })).toBeHidden();
+    await expect(page.getByRole("heading", { name: "小說", level: 2 })).toBeInViewport();
   });
 
   test("點封面會跳出大圖視窗，可以關閉", async ({ page }) => {

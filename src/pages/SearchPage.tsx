@@ -1,5 +1,6 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useId, useState } from "react";
 import { searchBooks } from "../api/googleBooks";
+import { categoryLabel, normalizeCategory } from "../utils/category";
 import { useDebounce } from "../hooks/useDebounce";
 import BookCard from "../components/BookCard";
 import ManualBookForm from "../components/ManualBookForm";
@@ -23,7 +24,54 @@ interface SearchResult {
   error: string | null;
 }
 
+/** 一筆搜尋結果：加入書櫃前可以先自己輸入分類（預設帶入 Google Books 的分類）。 */
+function SearchResult({
+  book,
+  status,
+  onAdd,
+  categorySuggestions,
+}: {
+  book: BookSummary;
+  status: ReadingStatus | undefined;
+  onAdd: (book: BookSummary, status: ReadingStatus) => void;
+  categorySuggestions: string[];
+}) {
+  const initial = book.categories?.[0] ? categoryLabel(book.categories[0]) : "";
+  const [category, setCategory] = useState(initial);
+  const listId = useId();
+
+  function handleChange(next: ReadingStatus) {
+    const typed = normalizeCategory(category);
+    // 沒改過就沿用原本的分類；改過（包含清空）就用輸入的
+    const categories = typed === initial ? book.categories : typed ? [typed] : undefined;
+    onAdd({ ...book, categories }, next);
+  }
+
+  return (
+    <BookCard book={book} status={status} onChangeStatus={handleChange}>
+      {!status && (
+        <label className="search-category">
+          分類（選填，自己輸入）
+          <input
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            list={listId}
+            maxLength={20}
+            placeholder="例如：小說"
+          />
+          <datalist id={listId}>
+            {categorySuggestions.map((c) => (
+              <option key={c} value={c} />
+            ))}
+          </datalist>
+        </label>
+      )}
+    </BookCard>
+  );
+}
+
 export default function SearchPage({ library, onChangeStatus }: Props) {
+  const categorySuggestions = usedCategories(library);
   const [query, setQuery] = useState("");
   const [result, setResult] = useState<SearchResult | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -90,7 +138,7 @@ export default function SearchPage({ library, onChangeStatus }: Props) {
           {showForm ? "收起手動新增" : "找不到書？手動新增"}
         </button>
       </div>
-      {showForm && <ManualBookForm onAdd={onChangeStatus} categorySuggestions={usedCategories(library)} />}
+      {showForm && <ManualBookForm onAdd={onChangeStatus} categorySuggestions={categorySuggestions} />}
 
       {loading && <p>搜尋中…</p>}
       {error && <p role="alert">{error}</p>}
@@ -104,11 +152,12 @@ export default function SearchPage({ library, onChangeStatus }: Props) {
 
       <ul className="book-list">
         {books.map((book) => (
-          <BookCard
+          <SearchResult
             key={book.id}
             book={book}
             status={library.find((b) => b.id === book.id)?.status}
-            onChangeStatus={(status) => onChangeStatus(book, status)}
+            onAdd={onChangeStatus}
+            categorySuggestions={categorySuggestions}
           />
         ))}
       </ul>
