@@ -16,7 +16,7 @@ const StatsPage = lazy(loadStatsPage);
 
 type Page = "search" | "library" | "stats";
 
-/** 網址帶 ?view=代號 就是給一般讀者看的瀏覽模式；否則是自己的書單。 */
+/** 網址帶 ?view=代號 就是給一般讀者看的瀏覽模式；否則是自己的書櫃。 */
 export default function App() {
   const slug = slugFromSearch(window.location.search);
   return slug ? <PublicView slug={slug} /> : <OwnerApp />;
@@ -66,7 +66,7 @@ function OwnerApp() {
           aria-current={page === "library"}
           onClick={() => setPage("library")}
         >
-          我的書單（{library.length}）
+          我的書櫃（{library.length}）
         </button>
         <button
           type="button"

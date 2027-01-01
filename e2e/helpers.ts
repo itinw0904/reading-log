@@ -40,7 +40,7 @@ interface SeedBook {
   addedAt?: string;
 }
 
-/** 直接寫進 LocalStorage 當作已有的書單，再重新整理讓畫面讀進來。 */
+/** 直接寫進 LocalStorage 當作已有的書櫃，再重新整理讓畫面讀進來。 */
 export async function seedLibrary(page: Page, books: SeedBook[]): Promise<void> {
   const full = books.map((b, i) => ({
     status: "want",
@@ -63,7 +63,7 @@ const CORS = {
   "access-control-allow-methods": "GET, POST, OPTIONS",
 };
 
-/** 攔截「取得公開書單」的雲端請求，回傳指定的書（或指定的錯誤）。 */
+/** 攔截「取得公開書櫃」的雲端請求，回傳指定的書（或指定的錯誤）。 */
 export async function mockPublicLibrary(page: Page, books: unknown[] | { status: number }) {
   await page.route("**/rest/v1/rpc/get_public_library", async (route) => {
     if (route.request().method() === "OPTIONS") {

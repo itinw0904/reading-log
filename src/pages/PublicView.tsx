@@ -65,7 +65,7 @@ export default function PublicView({ slug }: { slug: string }) {
           aria-current={page === "library"}
           onClick={() => setPage("library")}
         >
-          書單{library ? `（${library.length}）` : ""}
+          書櫃{library ? `（${library.length}）` : ""}
         </button>
         <button
           type="button"
@@ -89,7 +89,7 @@ export default function PublicView({ slug }: { slug: string }) {
 
       {library && page === "library" && (
         <main className="page page--center">
-          <PageTitle icon={twoBooks}>{slug} 的書單</PageTitle>
+          <PageTitle icon={twoBooks}>{slug} 的書櫃</PageTitle>
 
           {library.length === 0 ? (
             <EmptyState image={openBookYellow}>這裡還沒有公開的書。</EmptyState>
@@ -113,7 +113,7 @@ export default function PublicView({ slug }: { slug: string }) {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="搜尋書名、作者"
-                  aria-label="搜尋書單"
+                  aria-label="搜尋書櫃"
                 />
               </div>
               {books.length === 0 && <p>沒有符合條件的書。</p>}

@@ -23,7 +23,7 @@ async function toBitmap(file: File): Promise<ImageBitmap> {
   }
 }
 
-/** 把使用者選的圖片縮小成 JPEG 的 data URL（長邊最多 maxSize），存進書單不會太占空間。 */
+/** 把使用者選的圖片縮小成 JPEG 的 data URL（長邊最多 maxSize），存進書櫃不會太占空間。 */
 export async function imageToDataUrl(file: File, maxSize = 260): Promise<string> {
   if (!file.type.startsWith("image/") && !isHeicFile(file)) throw new Error("請選擇圖片檔");
   const bitmap = await toBitmap(file);

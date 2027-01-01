@@ -103,7 +103,7 @@ export function parseBackup(text: string): LibraryBook[] {
     throw new Error("這不是有效的 JSON 檔案");
   }
   const rawBooks = Array.isArray(data) ? data : isRecord(data) ? data.books : undefined;
-  if (!Array.isArray(rawBooks)) throw new Error("找不到書單資料，請確認是從本網站匯出的備份檔");
+  if (!Array.isArray(rawBooks)) throw new Error("找不到書櫃資料，請確認是從本網站匯出的備份檔");
 
   const books = sanitizeBooks(rawBooks);
   if (rawBooks.length > 0 && books.length === 0) {

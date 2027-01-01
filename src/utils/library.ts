@@ -39,7 +39,7 @@ export function addTag(tags: string[], raw: string): string[] {
   return [...tags, tag];
 }
 
-/** 書單裡出現過的所有標籤，用得多的排前面。 */
+/** 書櫃裡出現過的所有標籤，用得多的排前面。 */
 export function allTags(library: LibraryBook[]): string[] {
   const counts = new Map<string, number>();
   for (const b of library) for (const t of b.tags) counts.set(t, (counts.get(t) ?? 0) + 1);

@@ -36,42 +36,42 @@ test.describe("無障礙（axe）", () => {
     await expectNoViolations(page);
   });
 
-  test("書單頁：有書、有篩選條件", async ({ page }) => {
+  test("書櫃頁：有書、有篩選條件", async ({ page }) => {
     await mockNetwork(page);
     await seedLibrary(page, BOOKS);
-    await page.getByRole("button", { name: /我的書單/ }).click();
+    await page.getByRole("button", { name: /我的書櫃/ }).click();
     await expectNoViolations(page);
 
-    await page.getByLabel("搜尋我的書單").fill("作者");
+    await page.getByLabel("搜尋我的書櫃").fill("作者");
     await expectNoViolations(page);
   });
 
-  test("書單頁：空的書單", async ({ page }) => {
+  test("書櫃頁：空的書櫃", async ({ page }) => {
     await mockNetwork(page);
     await seedLibrary(page, []);
-    await page.getByRole("button", { name: /我的書單/ }).click();
+    await page.getByRole("button", { name: /我的書櫃/ }).click();
     await expectNoViolations(page);
   });
 
-  test("書單頁：心得視窗", async ({ page }) => {
+  test("書櫃頁：心得視窗", async ({ page }) => {
     await mockNetwork(page);
     await seedLibrary(page, BOOKS);
-    await page.getByRole("button", { name: /我的書單/ }).click();
+    await page.getByRole("button", { name: /我的書櫃/ }).click();
     await page.getByRole("button", { name: "編輯心得" }).click();
     await expectNoViolations(page);
   });
 
-  test("書單頁：看心得視窗（分頁籤）", async ({ page }) => {
+  test("書櫃頁：看心得視窗（分頁籤）", async ({ page }) => {
     await mockNetwork(page);
     await seedLibrary(page, [{ id: "a", title: "已讀的書", status: "done", note: "很好看", highlights: "重點段落" }]);
-    await page.getByRole("button", { name: /我的書單/ }).click();
+    await page.getByRole("button", { name: /我的書櫃/ }).click();
     await page.getByRole("button", { name: "看心得" }).click();
     await expectNoViolations(page);
     await page.getByRole("tab", { name: "重點摘錄" }).click();
     await expectNoViolations(page);
   });
 
-  test("瀏覽模式：書單與看心得視窗", async ({ page }) => {
+  test("瀏覽模式：書櫃與看心得視窗", async ({ page }) => {
     await mockNetwork(page);
     await mockPublicLibrary(page, [publicBook("a", "公開的書", { note: "心得", highlights: "摘錄" })]);
     await page.goto("/?view=yiting");

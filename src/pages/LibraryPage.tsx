@@ -91,7 +91,7 @@ export default function LibraryPage({
       const added = imported.filter((b) => !ids.has(b.id)).length;
       onImport(imported);
       setBackupMsg({
-        text: `匯入完成：新增 ${added} 本，${imported.length - added} 本已在書單中而略過。`,
+        text: `匯入完成：新增 ${added} 本，${imported.length - added} 本已在書櫃中而略過。`,
         error: false,
       });
     } catch (err) {
@@ -101,7 +101,7 @@ export default function LibraryPage({
 
   return (
     <main className="page page--center">
-      <PageTitle icon={twoBooks}>我的書單</PageTitle>
+      <PageTitle icon={twoBooks}>我的書櫃</PageTitle>
 
       <div className="filters">
         {(["all", "want", "reading", "done"] as const).map((f) => (
@@ -123,7 +123,7 @@ export default function LibraryPage({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="搜尋書名、作者"
-            aria-label="搜尋我的書單"
+            aria-label="搜尋我的書櫃"
           />
           <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} aria-label="排序方式">
             {(Object.keys(SORT_LABELS) as SortKey[]).map((k) => (

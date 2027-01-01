@@ -37,16 +37,16 @@ describe("buildBackup / parseBackup", () => {
     expect(() => parseBackup("hello")).toThrow("這不是有效的 JSON 檔案");
   });
 
-  it("找不到書單資料時丟出錯誤", () => {
-    expect(() => parseBackup(JSON.stringify({ foo: 1 }))).toThrow("找不到書單資料");
-    expect(() => parseBackup("123")).toThrow("找不到書單資料");
+  it("找不到書櫃資料時丟出錯誤", () => {
+    expect(() => parseBackup(JSON.stringify({ foo: 1 }))).toThrow("找不到書櫃資料");
+    expect(() => parseBackup("123")).toThrow("找不到書櫃資料");
   });
 
   it("有資料但沒有任何一本合格時丟出錯誤", () => {
     expect(() => parseBackup(JSON.stringify([{ id: "1" }]))).toThrow("沒有可以讀取的書");
   });
 
-  it("空書單是合法的", () => {
+  it("空書櫃是合法的", () => {
     expect(parseBackup(JSON.stringify({ books: [] }))).toEqual([]);
   });
 });

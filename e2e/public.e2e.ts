@@ -18,7 +18,7 @@ test.describe("瀏覽模式", () => {
     await mockPublicLibrary(page, BOOKS);
     await page.goto("/?view=yiting");
 
-    await expect(page.getByRole("heading", { name: /yiting 的書單/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /yiting 的書櫃/ })).toBeVisible();
     // 預設只看「已讀」
     await expect(page.getByRole("listitem")).toHaveCount(1);
     await expect(page.getByRole("button", { name: "已讀", exact: true })).toHaveClass(/active/);
@@ -63,11 +63,11 @@ test.describe("瀏覽模式", () => {
     await page.goto("/?view=yiting");
 
     await page.getByRole("button", { name: "全部", exact: true }).click();
-    await page.getByLabel("搜尋書單").fill("羅貫中");
+    await page.getByLabel("搜尋書櫃").fill("羅貫中");
     await expect(page.getByRole("listitem")).toHaveCount(1);
     await expect(page.getByRole("listitem")).toContainText("三國演義");
 
-    await page.getByLabel("搜尋書單").fill("");
+    await page.getByLabel("搜尋書櫃").fill("");
     await page.getByRole("button", { name: "在讀", exact: true }).click();
     await expect(page.getByRole("listitem")).toHaveCount(1);
     await expect(page.getByRole("listitem")).toContainText("水滸傳");
@@ -104,7 +104,7 @@ test.describe("瀏覽模式", () => {
     await mockPublicLibrary(page, BOOKS);
     await page.goto("/?view=yiting");
 
-    const search = page.getByLabel("搜尋書單");
+    const search = page.getByLabel("搜尋書櫃");
     await expect(search).toHaveAttribute("placeholder", "搜尋書名、作者");
     const box = await search.boundingBox();
     expect(Math.abs(box!.x + box!.width / 2 - 640)).toBeLessThan(4);
@@ -140,10 +140,10 @@ test.describe("瀏覽模式", () => {
     await expect(page.getByRole("alert")).toHaveText("讀取失敗，請稍後再試");
   });
 
-  test("代號格式不對時，當作一般開啟自己的書單", async ({ page }) => {
+  test("代號格式不對時，當作一般開啟自己的書櫃", async ({ page }) => {
     await mockNetwork(page);
     await page.goto("/?view=ab");
     await expect(page.getByRole("button", { name: "搜尋" }).first()).toBeVisible();
-    await expect(page.getByRole("button", { name: /我的書單/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /我的書櫃/ })).toBeVisible();
   });
 });

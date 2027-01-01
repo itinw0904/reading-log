@@ -7,7 +7,7 @@ interface Props {
   onSave: (info: { title: string; authors: string[] }) => void;
 }
 
-/** 編輯書名與作者（我的書單專用）。 */
+/** 編輯書名與作者（我的書櫃專用）。 */
 export default function EditBookInfo({ title, authors, onSave }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [titleText, setTitleText] = useState(title);

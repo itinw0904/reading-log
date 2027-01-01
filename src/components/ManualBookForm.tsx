@@ -86,7 +86,7 @@ export default function ManualBookForm({ onAdd }: Props) {
 
     onAdd(book, form.status);
     setError(null);
-    setNotice(`已將「${title}」加入「${STATUS_LABELS[form.status]}」，可到「我的書單」查看。`);
+    setNotice(`已將「${title}」加入「${STATUS_LABELS[form.status]}」，可到「我的書櫃」查看。`);
     setForm(EMPTY);
   }
 
@@ -169,7 +169,7 @@ export default function ManualBookForm({ onAdd }: Props) {
       {error && <p role="alert" className="manual-form__error">{error}</p>}
       {notice && <p role="status">{notice}</p>}
 
-      <button type="submit">加入書單</button>
+      <button type="submit">加入書櫃</button>
     </form>
   );
 }

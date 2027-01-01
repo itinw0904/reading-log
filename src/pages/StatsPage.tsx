@@ -19,6 +19,9 @@ import { categoryShare, doneInYear, doneYears, monthlyDone } from "../utils/stat
 import type { LibraryBook } from "../types/book";
 
 // 圓餅圖色票：前四個是指定的色票，後兩個是相鄰色的中間色
+// 提示框裡的「本數」文字用深灰（預設會跟長條同色，螢光綠太淺看不清楚）
+const TEXT_GRAY = "#57595b";
+
 const COLORS = ["#fbfdd8", "#cfd661", "#53a2c7", "#324e90", "#e3e89a", "#8fc0d9"];
 
 interface Props {
@@ -32,7 +35,7 @@ export default function StatsPage({ library }: Props) {
     return (
       <main className="page">
         <PageTitle icon={booksRow}>閱讀統計</PageTitle>
-        <EmptyState image={openBookYellow}>書單還是空的，先加入幾本書吧。</EmptyState>
+        <EmptyState image={openBookYellow}>書櫃還是空的，先加入幾本書吧。</EmptyState>
       </main>
     );
   }
@@ -67,7 +70,7 @@ export default function StatsPage({ library }: Props) {
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="month" tickFormatter={(m: string) => `${Number(m.slice(5))}月`} />
               <YAxis allowDecimals={false} />
-              <Tooltip />
+              <Tooltip itemStyle={{ color: TEXT_GRAY }} />
               <Bar dataKey="count" name="本數" fill="#d6fb61" />
             </BarChart>
           </ResponsiveContainer>
@@ -96,7 +99,7 @@ export default function StatsPage({ library }: Props) {
                   <Cell key={i} fill={COLORS[i % COLORS.length]} />
                 ))}
               </Pie>
-              <Tooltip />
+              <Tooltip itemStyle={{ color: TEXT_GRAY }} />
               <Legend
                 formatter={(value: string) => (
                   <span style={{ color: "var(--ink)" }}>{value}</span>

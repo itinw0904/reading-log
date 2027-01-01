@@ -77,7 +77,7 @@ export default function BookCard({
             >
               {!status && (
                 <option value="" disabled>
-                  加入書單…
+                  加入書櫃…
                 </option>
               )}
               {(Object.keys(STATUS_LABELS) as ReadingStatus[]).map((s) => (

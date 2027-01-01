@@ -41,7 +41,7 @@ const serialize = (b: LibraryBook) => JSON.stringify(b);
  * 本機優先的雲端同步：
  * - 登入後先拉雲端資料。這個帳號第一次在這台裝置登入時，雲端與本機合併（同一本以雲端為準）；
  *   之後以雲端為準，但本機還沒上傳的新增、修改、移除會保留（例如移除後馬上關掉 App）。
- * - 書單變動時，和上次同步的內容比對，只上傳有差異的書、刪除被移除的書。
+ * - 書櫃變動時，和上次同步的內容比對，只上傳有差異的書、刪除被移除的書。
  * - 回到分頁時重新拉取，讓另一台裝置的修改出現。
  */
 export function useCloudSync({ userId, library, replaceLibrary }: Options) {
@@ -106,7 +106,7 @@ export function useCloudSync({ userId, library, replaceLibrary }: Options) {
     });
   }, [userId, pull]);
 
-  // 書單變動 → 上傳差異
+  // 書櫃變動 → 上傳差異
   useEffect(() => {
     if (!supabase || !userId || !ready.current) return;
     const client = supabase;
