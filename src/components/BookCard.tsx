@@ -51,7 +51,7 @@ export default function BookCard({
   ].filter((row): row is [string, string] => Boolean(row[1]));
 
   return (
-    <li className="book-card">
+    <li className={`book-card${onChangeStatus ? "" : " book-card--readonly"}`}>
       <BookCover key={book.thumbnail ?? ""} book={book} />
       {onChangeStatus && book.id.startsWith("manual-") && (
         <span className="book-card__tag">手動新增</span>

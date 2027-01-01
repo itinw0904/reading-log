@@ -1180,6 +1180,21 @@
 
 /* 「看心得」放在作者下方；固定留一行高度，同一排的卡片才會對齊 */
 .book-card__below-authors {
-  min-height: 28px;
+  display: flex;
+  align-items: center;
+  height: 34px;
   margin-top: 6px;
+}
+
+.book-card__below-authors .review__toggle {
+  line-height: 1.4;
+}
+
+/* 讀者畫面（唯讀）：作者以下的區塊置中 */
+.book-card--readonly .book-card__below-authors,
+.book-card--readonly .book-card__actions,
+.book-card--readonly .book-card__links,
+.book-card--readonly .book-card__extra {
+  justify-content: center;
+  text-align: center;
 }
