@@ -316,7 +316,7 @@ test.describe("我的書櫃", () => {
     const dialog = page.getByRole("dialog", { name: /編輯.*書名與作者/ });
     await dialog.getByLabel("書名", { exact: true }).fill("新書名");
     await dialog.getByLabel(/^作者/).fill("王小明、李大華");
-    await dialog.getByLabel("分類").selectOption("歷史");
+    await dialog.getByLabel("分類").fill("我的歷史書");
     await dialog.getByRole("button", { name: "儲存" }).click();
 
     const edited = page.getByRole("listitem").filter({ hasText: "新書名" });
@@ -327,7 +327,7 @@ test.describe("我的書櫃", () => {
     const again = page.getByRole("listitem").filter({ hasText: "新書名" });
     await expect(again).toContainText("王小明、李大華");
     await again.getByRole("button", { name: "編輯書名／作者／分類" }).click();
-    await expect(page.getByRole("dialog", { name: /編輯.*書名與作者/ }).getByLabel("分類")).toHaveValue("歷史");
+    await expect(page.getByRole("dialog", { name: /編輯.*書名與作者/ }).getByLabel("分類")).toHaveValue("我的歷史書");
   });
 
   test("我的書櫃預設只看已讀，按「全部」看到所有書；沒有已讀的書時預設看全部", async ({ page }) => {
@@ -348,18 +348,43 @@ test.describe("我的書櫃", () => {
     await expect(page.getByRole("listitem")).toHaveCount(1);
   });
 
-  test("排序可以選「書籍類型」，同類型的書排在一起，沒分類的最後", async ({ page }) => {
+  test("書櫃依類別分組，左邊是類別 h2，電腦版右側選單點了會跳到該類別；自訂類別會出現在建議清單", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 700 });
     await seedLibrary(page, [
       { id: "n", title: "無分類書" },
+      { id: "h", title: "歷史書", categories: ["History"] },
+      { id: "c", title: "自訂書", categories: ["我的最愛"] },
+      ...Array.from({ length: 12 }, (_, i) => ({ id: `f${i}`, title: `小說${i}`, categories: ["Fiction"] })),
+    ]);
+    await page.getByRole("button", { name: /我的書櫃/ }).click();
+    await page.getByRole("button", { name: "全部", exact: true }).click();
+
+    await expect(page.getByRole("heading", { level: 2 }).filter({ hasText: /^(小說|歷史|我的最愛|未分類)$/ })).toHaveCount(4);
+    const menu = page.getByRole("navigation", { name: "類別選單" });
+    await expect(menu).toBeVisible();
+    await menu.getByRole("button", { name: /^未分類/ }).click();
+    await expect(page.getByRole("heading", { name: "未分類", level: 2 })).toBeInViewport();
+
+    // 自己輸入新類別，建議清單裡會有已用過的類別
+    const card = page.getByRole("listitem").filter({ hasText: "歷史書" });
+    await card.getByRole("button", { name: "編輯書名／作者／分類" }).click();
+    const dialog = page.getByRole("dialog", { name: /編輯.*書名與作者/ });
+    await expect(dialog.locator("datalist option[value='小說']")).toHaveCount(1);
+    await dialog.getByLabel("分類").fill("科幻／奇幻");
+    await dialog.getByRole("button", { name: "儲存" }).click();
+    await expect(page.getByRole("heading", { name: "科幻／奇幻", level: 2 })).toBeVisible();
+  });
+
+  test("手機版：類別 h2 顯示在每組上方，不顯示右側選單", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await seedLibrary(page, [
       { id: "h", title: "歷史書", categories: ["History"] },
       { id: "f", title: "小說書", categories: ["Fiction"] },
     ]);
     await page.getByRole("button", { name: /我的書櫃/ }).click();
     await page.getByRole("button", { name: "全部", exact: true }).click();
-    await page.getByLabel("排序方式").selectOption({ label: "排序：書籍類型" });
-    const titles = await page.locator(".book-card__body > h3").allTextContents();
-    expect(titles[titles.length - 1]).toBe("無分類書");
-    expect(titles).toHaveLength(3);
+    await expect(page.getByRole("heading", { name: "歷史", level: 2 })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "類別選單" })).toBeHidden();
   });
 
   test("點封面會跳出大圖視窗，可以關閉", async ({ page }) => {

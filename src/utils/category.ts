@@ -61,5 +61,9 @@ export function categoryLabel(raw: string): string {
   return CATEGORY_ZH[top] ?? top;
 }
 
-/** 手動新增時可選的中文分類。 */
-export const CATEGORY_OPTIONS: string[] = Object.values(CATEGORY_ZH);
+export const UNCATEGORIZED = "未分類";
+
+/** 自己輸入的類別：去掉前後空白、合併空白，「/」換成全形（避免被當成 Google 的層級分隔），最多 20 字。 */
+export function normalizeCategory(raw: string): string {
+  return raw.trim().replace(/\s+/g, " ").replace(/\//g, "／").slice(0, 20);
+}

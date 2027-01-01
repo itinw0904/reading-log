@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addTag, allTags, insertAt, normalizeTag, viewBooks } from "./library";
+import { addTag, allTags, groupByCategory, insertAt, normalizeTag, usedCategories, viewBooks } from "./library";
 import type { LibraryView } from "./library";
 import { makeBook } from "./testHelpers";
 
@@ -105,17 +105,29 @@ describe("insertAt", () => {
   });
 });
 
-describe("依書籍類型排序", () => {
-  it("同類型的書排在一起，沒有分類的排最後，同類型再依書名", () => {
-    const library = [
+describe("依類別分組", () => {
+  it("同類別的書一組，類別依序排列，未分類放最後，組內維持原順序", () => {
+    const books = [
       makeBook({ id: "none", title: "無分類" }),
       makeBook({ id: "h", title: "歷史書", categories: ["History"] }),
       makeBook({ id: "f2", title: "B小說", categories: ["Fiction / Literary"] }),
       makeBook({ id: "f1", title: "A小說", categories: ["小說"] }),
+      makeBook({ id: "c", title: "自訂", categories: ["我的最愛"] }),
     ];
-    const result = viewBooks(library, { ...base, sort: "category" }).map((b) => b.id);
-    expect(result.slice(-1)).toEqual(["none"]);
-    expect(result.indexOf("f1")).toBeLessThan(result.indexOf("f2"));
-    expect(Math.abs(result.indexOf("f1") - result.indexOf("f2"))).toBe(1);
+    const groups = groupByCategory(books);
+    expect(groups[groups.length - 1].label).toBe("未分類");
+    expect(groups.find((g) => g.label === "小說")?.books.map((b) => b.id)).toEqual(["f2", "f1"]);
+    expect(groups.map((g) => g.label)).toContain("我的最愛");
+    expect(groups.map((g) => g.label)).toContain("歷史");
+  });
+
+  it("usedCategories 列出用過的類別，用得多的在前", () => {
+    const books = [
+      makeBook({ id: "1", categories: ["小說"] }),
+      makeBook({ id: "2", categories: ["History"] }),
+      makeBook({ id: "3", categories: ["歷史"] }),
+      makeBook({ id: "4" }),
+    ];
+    expect(usedCategories(books)).toEqual(["歷史", "小說"]);
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CATEGORY_OPTIONS, categoryLabel } from "./category";
+import { categoryLabel, normalizeCategory } from "./category";
 
 describe("categoryLabel", () => {
   it("取第一層分類並轉成中文", () => {
@@ -11,7 +11,9 @@ describe("categoryLabel", () => {
     expect(categoryLabel("Something Else / X")).toBe("Something Else");
   });
 
-  it("手動新增的選項都是中文", () => {
-    expect(CATEGORY_OPTIONS).toContain("小說");
+  it("自己輸入的類別去掉空白、斜線換成全形、最多 20 字", () => {
+    expect(normalizeCategory("  科幻 / 奇幻  ")).toBe("科幻 ／ 奇幻");
+    expect(normalizeCategory("   ")).toBe("");
+    expect(normalizeCategory("字".repeat(30))).toHaveLength(20);
   });
 });

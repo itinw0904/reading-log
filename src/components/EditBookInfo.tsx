@@ -1,18 +1,21 @@
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { parseAuthors } from "../utils/authors";
-import { CATEGORY_OPTIONS, categoryLabel } from "../utils/category";
+import { categoryLabel, normalizeCategory } from "../utils/category";
 
 interface Props {
   title: string;
   authors: string[];
   categories?: string[];
+  /** 輸入類別時的建議清單（書櫃裡用過的類別）。 */
+  categorySuggestions?: string[];
   /** categories 有值才代表分類有變動（空陣列＝清除分類）。 */
   onSave: (info: { title: string; authors: string[]; categories?: string[] }) => void;
 }
 
 /** 編輯書名與作者（我的書櫃專用）。 */
-export default function EditBookInfo({ title, authors, categories, onSave }: Props) {
+export default function EditBookInfo({ title, authors, categories, categorySuggestions = [], onSave }: Props) {
   const initialCategory = categories?.[0] ? categoryLabel(categories[0]) : "";
+  const listId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [titleText, setTitleText] = useState(title);
   const [authorText, setAuthorText] = useState(authors.join("、"));
@@ -41,7 +44,9 @@ export default function EditBookInfo({ title, authors, categories, onSave }: Pro
             onSave({
               title: trimmed,
               authors: parseAuthors(authorText),
-              ...(category !== initialCategory ? { categories: category ? [category] : [] } : {}),
+              ...(normalizeCategory(category) !== initialCategory
+                ? { categories: normalizeCategory(category) ? [normalizeCategory(category)] : [] }
+                : {}),
             });
             dialogRef.current?.close();
           }}
@@ -57,17 +62,18 @@ export default function EditBookInfo({ title, authors, categories, onSave }: Pro
           </label>
           <label>
             分類
-            <select value={category} onChange={(e) => setCategory(e.target.value)}>
-              <option value="">未分類</option>
-              {initialCategory && !CATEGORY_OPTIONS.includes(initialCategory) && (
-                <option value={initialCategory}>{initialCategory}</option>
-              )}
-              {CATEGORY_OPTIONS.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
+            <input
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              list={listId}
+              maxLength={20}
+              placeholder="自己輸入，例如：小說、心理學（留空＝未分類）"
+            />
+            <datalist id={listId}>
+              {categorySuggestions.map((c) => (
+                <option key={c} value={c} />
               ))}
-            </select>
+            </datalist>
           </label>
           <div className="review-dialog__actions">
             <button type="button" onClick={() => dialogRef.current?.close()}>

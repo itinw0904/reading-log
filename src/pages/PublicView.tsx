@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import BackToTop from "../components/BackToTop";
 import BookCard from "../components/BookCard";
+import CategoryGroups from "../components/CategoryGroups";
 import EmptyState from "../components/EmptyState";
 import PageTitle from "../components/PageTitle";
 import ReviewReader from "../components/ReviewReader";
@@ -131,8 +132,9 @@ export default function PublicView({ slug }: { slug: string }) {
                 />
               </div>
               {books.length === 0 && <p>沒有符合條件的書。</p>}
-              <ul className="book-list">
-                {books.map((book) => (
+              <CategoryGroups
+                books={books}
+                renderBook={(book) => (
                   <BookCard
                     key={book.id}
                     book={book}
@@ -145,8 +147,8 @@ export default function PublicView({ slug }: { slug: string }) {
                       </p>
                     )}
                   </BookCard>
-                ))}
-              </ul>
+                )}
+              />
             </>
           )}
         </main>

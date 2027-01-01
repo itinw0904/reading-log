@@ -1,11 +1,13 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { CATEGORY_OPTIONS } from "../utils/category";
+import { normalizeCategory } from "../utils/category";
 import { STATUS_LABELS } from "../types/book";
 import type { BookSummary, ReadingStatus } from "../types/book";
 
 interface Props {
   onAdd: (book: BookSummary, status: ReadingStatus) => void;
+  /** 輸入類別時的建議清單（書櫃裡用過的類別）。 */
+  categorySuggestions?: string[];
 }
 
 interface FormState {
@@ -38,7 +40,7 @@ function newId(): string {
   return `manual-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 }
 
-export default function ManualBookForm({ onAdd }: Props) {
+export default function ManualBookForm({ onAdd, categorySuggestions = [] }: Props) {
   const [form, setForm] = useState<FormState>(EMPTY);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -77,7 +79,7 @@ export default function ManualBookForm({ onAdd }: Props) {
         .filter(Boolean),
       thumbnail: thumbnail ? thumbnail.replace(/^http:\/\//i, "https://") : undefined,
       pageCount: form.pageCount.trim() ? pages : undefined,
-      categories: form.category ? [form.category] : undefined,
+      categories: normalizeCategory(form.category) ? [normalizeCategory(form.category)] : undefined,
       publisher: form.publisher.trim() || undefined,
       publishedDate: form.publishedDate.trim() || undefined,
       isbn: form.isbn.trim() || undefined,
@@ -143,14 +145,18 @@ export default function ManualBookForm({ onAdd }: Props) {
       </label>
       <label>
         分類
-        <select value={form.category} onChange={(e) => set("category", e.target.value)}>
-          <option value="">未分類</option>
-          {CATEGORY_OPTIONS.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
+        <input
+          value={form.category}
+          onChange={(e) => set("category", e.target.value)}
+          list="manual-category-list"
+          maxLength={20}
+          placeholder="自己輸入（選填）"
+        />
+        <datalist id="manual-category-list">
+          {categorySuggestions.map((c) => (
+            <option key={c} value={c} />
           ))}
-        </select>
+        </datalist>
       </label>
       <label>
         閱讀狀態

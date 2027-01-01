@@ -1426,3 +1426,95 @@
     transform: translateY(-50%);
   }
 }
+
+/* ---------- 依類別分組：左邊類別 h2，右邊類別選單（電腦版） ---------- */
+.cat-group {
+  scroll-margin-top: 84px;
+  margin-bottom: 20px;
+}
+
+.cat-group .book-list {
+  margin-top: 8px;
+}
+
+.page .cat-group__title {
+  margin: 16px 0 4px;
+  font-size: 20px;
+  text-align: left;
+}
+
+.cat-menu {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .cat-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+  }
+
+  .cat-groups {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .cat-group {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    column-gap: 20px;
+    align-items: start;
+  }
+
+  .page .cat-group__title {
+    position: sticky;
+    top: 84px;
+    margin: 0;
+    padding-top: 8px;
+  }
+
+  .cat-group .book-list {
+    margin-top: 0;
+  }
+
+  .cat-menu {
+    display: block;
+    position: sticky;
+    top: 84px;
+    flex: 0 0 140px;
+    padding: 10px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+
+  .cat-menu ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cat-menu button {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 8px;
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    text-align: left;
+    background: none;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .cat-menu button:hover {
+    background: #eef3d0;
+  }
+
+  .cat-menu button span {
+    color: var(--soft);
+  }
+}

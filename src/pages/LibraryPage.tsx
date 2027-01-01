@@ -11,7 +11,8 @@ import ShareToggle from "../components/ShareToggle";
 import SharePanel from "../components/SharePanel";
 import { openBookYellow, twoBooks } from "../assets/illustrations";
 import { downloadBackup, parseBackup } from "../utils/backup";
-import { SORT_LABELS, viewBooks } from "../utils/library";
+import CategoryGroups from "../components/CategoryGroups";
+import { SORT_LABELS, usedCategories, viewBooks } from "../utils/library";
 import type { SortKey } from "../utils/library";
 import { STATUS_LABELS } from "../types/book";
 import type { BookSummary, LibraryBook, ReadingStatus } from "../types/book";
@@ -56,6 +57,7 @@ export default function LibraryPage({
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortKey>("added");
   const books = viewBooks(library, { status: filter, query, tag: null, sort });
+  const categorySuggestions = usedCategories(library);
   const isFiltered = filter !== "all" || query.trim() !== "";
 
   // 剛移除的書：顯示幾秒鐘的「復原」提示
@@ -151,8 +153,9 @@ export default function LibraryPage({
       )}
       {books.length === 0 && library.length > 0 && <p>沒有符合條件的書。</p>}
 
-      <ul className="book-list">
-        {books.map((book) => (
+      <CategoryGroups
+        books={books}
+        renderBook={(book) => (
           <BookCard
             key={book.id}
             book={book}
@@ -161,6 +164,7 @@ export default function LibraryPage({
             onRemove={() => handleRemove(book)}
             onChangeCover={(dataUrl) => onChangeCover(book.id, dataUrl)}
             onEditInfo={(info) => onEditInfo(book.id, info)}
+            categorySuggestions={categorySuggestions}
             belowAuthors={<ReviewReader book={book} />}
           >
             {book.status === "done" && (
@@ -178,8 +182,8 @@ export default function LibraryPage({
               />
             )}
           </BookCard>
-        ))}
-      </ul>
+        )}
+      />
 
       {removed && <UndoToast title={removed.book.title} onUndo={handleUndo} />}
 

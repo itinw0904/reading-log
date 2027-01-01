@@ -5,6 +5,7 @@ import BookCard from "../components/BookCard";
 import ManualBookForm from "../components/ManualBookForm";
 import PageTitle from "../components/PageTitle";
 import { normalizeIsbn } from "../utils/isbn";
+import { usedCategories } from "../utils/library";
 import { arcBooks } from "../assets/illustrations";
 import type { BookSummary, LibraryBook, ReadingStatus } from "../types/book";
 
@@ -89,7 +90,7 @@ export default function SearchPage({ library, onChangeStatus }: Props) {
           {showForm ? "收起手動新增" : "找不到書？手動新增"}
         </button>
       </div>
-      {showForm && <ManualBookForm onAdd={onChangeStatus} />}
+      {showForm && <ManualBookForm onAdd={onChangeStatus} categorySuggestions={usedCategories(library)} />}
 
       {loading && <p>搜尋中…</p>}
       {error && <p role="alert">{error}</p>}

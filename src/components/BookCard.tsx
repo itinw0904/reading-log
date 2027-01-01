@@ -26,6 +26,8 @@ interface Props {
   onRemove?: () => void;
   onChangeCover?: (dataUrl: string) => void;
   onEditInfo?: (info: { title: string; authors: string[]; categories?: string[] }) => void;
+  /** 編輯分類時的建議清單。 */
+  categorySuggestions?: string[];
   /** 顯示在作者下方（例如「看心得」）。 */
   belowAuthors?: ReactNode;
   children?: ReactNode;
@@ -38,6 +40,7 @@ export default function BookCard({
   onRemove,
   onChangeCover,
   onEditInfo,
+  categorySuggestions,
   belowAuthors,
   children,
 }: Props) {
@@ -151,6 +154,7 @@ export default function BookCard({
               title={book.title}
               authors={book.authors}
               categories={book.categories}
+              categorySuggestions={categorySuggestions}
               onSave={onEditInfo}
             />
           )}

@@ -1,13 +1,12 @@
 import type { LibraryBook, ReadingStatus } from "../types/book";
-import { categoryLabel } from "./category";
+import { UNCATEGORIZED, categoryLabel } from "./category";
 
-export type SortKey = "added" | "title" | "finished" | "category";
+export type SortKey = "added" | "title" | "finished";
 
 export const SORT_LABELS: Record<SortKey, string> = {
   added: "最近加入",
   title: "書名",
   finished: "完讀日期",
-  category: "書籍類型",
 };
 
 export interface LibraryView {
@@ -65,14 +64,43 @@ function byOptionalDesc(a: string | undefined, b: string | undefined): number {
   return a < b ? 1 : a > b ? -1 : 0;
 }
 
-/** 依第一個分類（中文）排序；沒有分類的排最後。 */
-function byCategory(a: LibraryBook, b: LibraryBook): number {
-  const la = a.categories?.[0] ? categoryLabel(a.categories[0]) : undefined;
-  const lb = b.categories?.[0] ? categoryLabel(b.categories[0]) : undefined;
-  if (la === undefined && lb === undefined) return 0;
-  if (la === undefined) return 1;
-  if (lb === undefined) return -1;
-  return la.localeCompare(lb, "zh-Hant");
+/** 一本書的類別名稱（中文）；沒有分類回傳 undefined。 */
+export function bookCategory(book: LibraryBook): string | undefined {
+  const raw = book.categories?.[0];
+  return raw ? categoryLabel(raw) || undefined : undefined;
+}
+
+export interface CategoryGroup {
+  label: string;
+  books: LibraryBook[];
+}
+
+/** 依類別分組：類別依筆畫／字母排序，「未分類」放最後；組內維持傳進來的順序。 */
+export function groupByCategory(books: LibraryBook[]): CategoryGroup[] {
+  const map = new Map<string, LibraryBook[]>();
+  for (const b of books) {
+    const label = bookCategory(b) ?? UNCATEGORIZED;
+    map.set(label, [...(map.get(label) ?? []), b]);
+  }
+  return [...map.entries()]
+    .sort(([a], [b]) => {
+      if (a === UNCATEGORIZED) return 1;
+      if (b === UNCATEGORIZED) return -1;
+      return a.localeCompare(b, "zh-Hant");
+    })
+    .map(([label, list]) => ({ label, books: list }));
+}
+
+/** 書櫃裡用過的類別（輸入時當建議清單），用得多的排前面。 */
+export function usedCategories(library: LibraryBook[]): string[] {
+  const counts = new Map<string, number>();
+  for (const b of library) {
+    const c = bookCategory(b);
+    if (c) counts.set(c, (counts.get(c) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "zh-Hant"))
+    .map(([c]) => c);
 }
 
 function compareBooks(sort: SortKey) {
@@ -83,8 +111,6 @@ function compareBooks(sort: SortKey) {
         return byTitle(a, b);
       case "finished":
         return byOptionalDesc(a.finishedAt, b.finishedAt) || byTitle(a, b);
-      case "category":
-        return byCategory(a, b) || byTitle(a, b);
       case "added":
         return byOptionalDesc(a.addedAt, b.addedAt) || byTitle(a, b);
     }
