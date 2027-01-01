@@ -52,15 +52,12 @@ test.describe("搜尋與加入書單", () => {
 });
 
 test.describe("我的書單", () => {
-  test("已讀的書可以評分、寫心得，重新整理後仍保留", async ({ page }) => {
+  test("已讀的書可以寫心得，重新整理後仍保留", async ({ page }) => {
     await mockNetwork(page);
     await seedLibrary(page, [{ id: "a", title: "已讀的書", status: "done", finishedAt: "2026-03-05T04:00:00.000Z" }]);
     await page.getByRole("button", { name: /我的書單/ }).click();
 
     const card = page.getByRole("listitem").filter({ hasText: "已讀的書" });
-    await card.getByRole("button", { name: "4 顆星" }).click();
-    await expect(card.getByRole("button", { name: "4 顆星" })).toHaveAttribute("aria-pressed", "true");
-
     await card.getByRole("button", { name: "寫心得" }).click();
     const dialog = card.getByRole("dialog");
     await dialog.getByLabel("心得").fill("很好看");
@@ -71,7 +68,6 @@ test.describe("我的書單", () => {
     await page.reload();
     await page.getByRole("button", { name: /我的書單/ }).click();
     const again = page.getByRole("listitem").filter({ hasText: "已讀的書" });
-    await expect(again.getByRole("button", { name: "4 顆星" })).toHaveAttribute("aria-pressed", "true");
     await expect(again.locator(".review-dialog__full")).toHaveText("很好看");
   });
 
@@ -153,17 +149,6 @@ test.describe("我的書單", () => {
     await expect(page.getByRole("button", { name: "寫心得" })).toBeVisible();
     await page.getByRole("button", { name: "寫心得" }).click();
     await expect(page.getByRole("textbox", { name: "心得" })).toHaveValue("");
-  });
-
-  test("再按一次同樣的星數會取消評分", async ({ page }) => {
-    await mockNetwork(page);
-    await seedLibrary(page, [{ id: "a", title: "已讀的書", status: "done", rating: 3 }]);
-    await page.getByRole("button", { name: /我的書單/ }).click();
-
-    const star = page.getByRole("button", { name: "3 顆星" });
-    await expect(star).toHaveAttribute("aria-pressed", "true");
-    await star.click();
-    await expect(star).toHaveAttribute("aria-pressed", "false");
   });
 
   test("搜尋與狀態篩選", async ({ page }) => {

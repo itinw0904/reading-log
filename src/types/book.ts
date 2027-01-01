@@ -19,7 +19,6 @@ export interface LibraryBook extends BookSummary {
   status: ReadingStatus;
   addedAt: string;
   finishedAt?: string;
-  rating?: number;
   note?: string;
   tags: string[];
 }

@@ -531,31 +531,6 @@
   cursor: pointer;
 }
 
-.rating {
-  display: flex;
-  gap: 2px;
-  margin: 6px 0 2px;
-}
-
-.rating__star {
-  padding: 0 2px;
-  border: none;
-  background: none;
-  font-size: 22px;
-  line-height: 1;
-  color: var(--line);
-  cursor: pointer;
-}
-
-.rating__star.on {
-  color: #e3a72f;
-}
-
-
-
-
-
-
 .undo-toast {
   position: fixed;
   bottom: 20px;

@@ -64,29 +64,17 @@ describe("sanitizeBooks", () => {
     expect(result.map((b) => b.id)).toEqual(["ok"]);
   });
 
-  it("評分只接受 1～5 的整數", () => {
-    const books = sanitizeBooks([
-      makeBook({ id: "a", rating: 4 }),
-      makeBook({ id: "b", rating: 9 }),
-      makeBook({ id: "c", rating: 2.5 }),
-      makeBook({ id: "d", rating: 0 }),
-    ]);
-    expect(books.map((b) => b.rating)).toEqual([4, undefined, undefined, undefined]);
-  });
-
   it("只保留已知欄位，並修正型別錯誤的欄位", () => {
     const [book] = sanitizeBooks([
       {
         ...makeBook({ id: "1" }),
         evil: "<script>",
         pageCount: "300",
-        rating: Number.NaN,
         authors: ["甲", 5, "乙"],
       },
     ]);
     expect(book).not.toHaveProperty("evil");
     expect(book.pageCount).toBeUndefined();
-    expect(book.rating).toBeUndefined();
     expect(book.authors).toEqual(["甲", "乙"]);
   });
 });

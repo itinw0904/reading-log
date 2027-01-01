@@ -13,7 +13,7 @@ async function expectNoViolations(page: Page) {
 }
 
 const BOOKS = [
-  { id: "a", title: "已讀的書", authors: ["作者甲"], status: "done" as const, finishedAt: "2026-03-05T04:00:00.000Z", rating: 4, note: "很好看" },
+  { id: "a", title: "已讀的書", authors: ["作者甲"], status: "done" as const, finishedAt: "2026-03-05T04:00:00.000Z", note: "很好看" },
   { id: "b", title: "想讀的書", authors: ["作者乙"], status: "want" as const },
   { id: "c", title: "在讀的書", authors: ["作者丙"], status: "reading" as const },
 ];

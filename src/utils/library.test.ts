@@ -6,9 +6,9 @@ import { makeBook } from "./testHelpers";
 const base: LibraryView = { status: "all", query: "", tag: null, sort: "added" };
 
 const library = [
-  makeBook({ id: "1", title: "乙書", authors: ["王小明"], status: "done", addedAt: "2026-01-01", finishedAt: "2026-03-01", rating: 3, tags: ["小說"], note: "很感動" }),
+  makeBook({ id: "1", title: "乙書", authors: ["王小明"], status: "done", addedAt: "2026-01-01", finishedAt: "2026-03-01", tags: ["小說"], note: "很感動" }),
   makeBook({ id: "2", title: "甲書", authors: ["Alice"], status: "reading", addedAt: "2026-02-01", tags: ["小說", "翻譯"] }),
-  makeBook({ id: "3", title: "丙書", authors: [], status: "done", addedAt: "2026-03-01", finishedAt: "2026-05-01", rating: 5 }),
+  makeBook({ id: "3", title: "丙書", authors: [], status: "done", addedAt: "2026-03-01", finishedAt: "2026-05-01" }),
 ];
 
 const ids = (books: { id: string }[]) => books.map((b) => b.id);
@@ -79,10 +79,6 @@ describe("viewBooks 排序", () => {
 
   it("依完讀日期，沒有日期的排最後", () => {
     expect(ids(viewBooks(library, { ...base, sort: "finished" }))).toEqual(["3", "1", "2"]);
-  });
-
-  it("依評分，沒評分的排最後", () => {
-    expect(ids(viewBooks(library, { ...base, sort: "rating" }))).toEqual(["3", "1", "2"]);
   });
 });
 

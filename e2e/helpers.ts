@@ -35,7 +35,6 @@ interface SeedBook {
   status?: "want" | "reading" | "done";
   authors?: string[];
   finishedAt?: string;
-  rating?: number;
   note?: string;
   addedAt?: string;
 }

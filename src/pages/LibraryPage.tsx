@@ -4,7 +4,6 @@ import BookCard from "../components/BookCard";
 import FinishedDate from "../components/FinishedDate";
 import EmptyState from "../components/EmptyState";
 import PageTitle from "../components/PageTitle";
-import RatingStars from "../components/RatingStars";
 import UndoToast from "../components/UndoToast";
 import ReviewEditor from "../components/ReviewEditor";
 import { openBookYellow, twoBooks } from "../assets/illustrations";
@@ -24,7 +23,6 @@ interface Props {
   onUpdateNote: (id: string, note?: string) => void;
   onUpdateFinishedAt: (id: string, finishedAt: string) => void;
   onChangeCover: (id: string, dataUrl: string) => void;
-  onChangeRating: (id: string, rating?: number) => void;
   onImport: (books: LibraryBook[]) => void;
 }
 
@@ -36,7 +34,6 @@ export default function LibraryPage({
   onUpdateNote,
   onUpdateFinishedAt,
   onChangeCover,
-  onChangeRating,
   onImport,
 }: Props) {
   const [filter, setFilter] = useState<Filter>("all");
@@ -150,9 +147,6 @@ export default function LibraryPage({
             onRemove={() => handleRemove(book)}
             onChangeCover={(dataUrl) => onChangeCover(book.id, dataUrl)}
           >
-            {book.status === "done" && (
-              <RatingStars rating={book.rating} onChange={(r) => onChangeRating(book.id, r)} />
-            )}
             {book.status === "done" && (
               <FinishedDate
                 finishedAt={book.finishedAt}

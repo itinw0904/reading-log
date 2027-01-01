@@ -1,12 +1,11 @@
 import type { LibraryBook, ReadingStatus } from "../types/book";
 
-export type SortKey = "added" | "title" | "finished" | "rating";
+export type SortKey = "added" | "title" | "finished";
 
 export const SORT_LABELS: Record<SortKey, string> = {
   added: "最近加入",
   title: "書名",
   finished: "完讀日期",
-  rating: "評分",
 };
 
 export interface LibraryView {
@@ -57,7 +56,7 @@ function matchesQuery(book: LibraryBook, query: string): boolean {
 }
 
 /** 沒有值的排最後。 */
-function byOptionalDesc(a: string | number | undefined, b: string | number | undefined): number {
+function byOptionalDesc(a: string | undefined, b: string | undefined): number {
   if (a === undefined && b === undefined) return 0;
   if (a === undefined) return 1;
   if (b === undefined) return -1;
@@ -72,8 +71,6 @@ function compareBooks(sort: SortKey) {
         return byTitle(a, b);
       case "finished":
         return byOptionalDesc(a.finishedAt, b.finishedAt) || byTitle(a, b);
-      case "rating":
-        return byOptionalDesc(a.rating, b.rating) || byTitle(a, b);
       case "added":
         return byOptionalDesc(a.addedAt, b.addedAt) || byTitle(a, b);
     }
