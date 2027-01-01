@@ -26,7 +26,7 @@ interface Props {
   onUpdateReview: (id: string, review: { note?: string; highlights?: string }) => void;
   onUpdateFinishedAt: (id: string, finishedAt: string) => void;
   onChangeCover: (id: string, dataUrl: string) => void;
-  onEditInfo: (id: string, info: { title: string; authors: string[] }) => void;
+  onEditInfo: (id: string, info: { title: string; authors: string[]; categories?: string[] }) => void;
   onImport: (books: LibraryBook[]) => void;
   /** 登入後才有：設定公開的書與專屬網址 */
   userId?: string;

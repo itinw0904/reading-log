@@ -73,9 +73,20 @@ export function useLibrary() {
     setLibrary((prev) => prev.map((b) => (b.id === id ? { ...b, thumbnail } : b)));
   }, []);
 
-  const setInfo = useCallback((id: string, info: { title: string; authors: string[] }) => {
-    setLibrary((prev) => prev.map((b) => (b.id === id ? { ...b, ...info } : b)));
-  }, []);
+  const setInfo = useCallback(
+    (id: string, info: { title: string; authors: string[]; categories?: string[] }) => {
+      setLibrary((prev) =>
+        prev.map((b) => {
+          if (b.id !== id) return b;
+          const { categories, ...rest } = info;
+          const next = { ...b, ...rest };
+          if (categories !== undefined) next.categories = categories.length > 0 ? categories : undefined;
+          return next;
+        }),
+      );
+    },
+    [],
+  );
 
   /** 合併匯入的書；id 已存在的書保留目前的內容，不覆蓋。 */
   const importBooks = useCallback((books: LibraryBook[]) => {

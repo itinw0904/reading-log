@@ -1,11 +1,13 @@
 import type { LibraryBook, ReadingStatus } from "../types/book";
+import { categoryLabel } from "./category";
 
-export type SortKey = "added" | "title" | "finished";
+export type SortKey = "added" | "title" | "finished" | "category";
 
 export const SORT_LABELS: Record<SortKey, string> = {
   added: "最近加入",
   title: "書名",
   finished: "完讀日期",
+  category: "書籍類型",
 };
 
 export interface LibraryView {
@@ -63,6 +65,16 @@ function byOptionalDesc(a: string | undefined, b: string | undefined): number {
   return a < b ? 1 : a > b ? -1 : 0;
 }
 
+/** 依第一個分類（中文）排序；沒有分類的排最後。 */
+function byCategory(a: LibraryBook, b: LibraryBook): number {
+  const la = a.categories?.[0] ? categoryLabel(a.categories[0]) : undefined;
+  const lb = b.categories?.[0] ? categoryLabel(b.categories[0]) : undefined;
+  if (la === undefined && lb === undefined) return 0;
+  if (la === undefined) return 1;
+  if (lb === undefined) return -1;
+  return la.localeCompare(lb, "zh-Hant");
+}
+
 function compareBooks(sort: SortKey) {
   const byTitle = (a: LibraryBook, b: LibraryBook) => a.title.localeCompare(b.title, "zh-Hant");
   return (a: LibraryBook, b: LibraryBook): number => {
@@ -71,6 +83,8 @@ function compareBooks(sort: SortKey) {
         return byTitle(a, b);
       case "finished":
         return byOptionalDesc(a.finishedAt, b.finishedAt) || byTitle(a, b);
+      case "category":
+        return byCategory(a, b) || byTitle(a, b);
       case "added":
         return byOptionalDesc(a.addedAt, b.addedAt) || byTitle(a, b);
     }

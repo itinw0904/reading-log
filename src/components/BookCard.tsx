@@ -25,7 +25,7 @@ interface Props {
   onChangeStatus?: (status: ReadingStatus) => void;
   onRemove?: () => void;
   onChangeCover?: (dataUrl: string) => void;
-  onEditInfo?: (info: { title: string; authors: string[] }) => void;
+  onEditInfo?: (info: { title: string; authors: string[]; categories?: string[] }) => void;
   /** 顯示在作者下方（例如「看心得」）。 */
   belowAuthors?: ReactNode;
   children?: ReactNode;
@@ -147,7 +147,12 @@ export default function BookCard({
             </>
           )}
           {onEditInfo && (
-            <EditBookInfo title={book.title} authors={book.authors} onSave={onEditInfo} />
+            <EditBookInfo
+              title={book.title}
+              authors={book.authors}
+              categories={book.categories}
+              onSave={onEditInfo}
+            />
           )}
           {onRemove && (
             <button type="button" className="book-info-btn" onClick={onRemove}>

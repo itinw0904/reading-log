@@ -297,10 +297,11 @@ test.describe("我的書櫃", () => {
     await page.getByRole("button", { name: /我的書櫃/ }).click();
 
     const card = page.getByRole("listitem").filter({ hasText: "舊書名" });
-    await card.getByRole("button", { name: "編輯書名／作者" }).click();
+    await card.getByRole("button", { name: "編輯書名／作者／分類" }).click();
     const dialog = page.getByRole("dialog", { name: /編輯.*書名與作者/ });
     await dialog.getByLabel("書名", { exact: true }).fill("新書名");
     await dialog.getByLabel(/^作者/).fill("王小明、李大華");
+    await dialog.getByLabel("分類").selectOption("歷史");
     await dialog.getByRole("button", { name: "儲存" }).click();
 
     const edited = page.getByRole("listitem").filter({ hasText: "新書名" });
@@ -308,7 +309,10 @@ test.describe("我的書櫃", () => {
 
     await page.reload();
     await page.getByRole("button", { name: /我的書櫃/ }).click();
-    await expect(page.getByRole("listitem").filter({ hasText: "新書名" })).toContainText("王小明、李大華");
+    const again = page.getByRole("listitem").filter({ hasText: "新書名" });
+    await expect(again).toContainText("王小明、李大華");
+    await again.getByRole("button", { name: "編輯書名／作者／分類" }).click();
+    await expect(page.getByRole("dialog", { name: /編輯.*書名與作者/ }).getByLabel("分類")).toHaveValue("歷史");
   });
 
   test("我的書櫃預設只看已讀，按「全部」看到所有書；沒有已讀的書時預設看全部", async ({ page }) => {
@@ -327,6 +331,20 @@ test.describe("我的書櫃", () => {
     await page.getByRole("button", { name: /我的書櫃/ }).click();
     await expect(page.getByRole("button", { name: "全部", exact: true })).toHaveClass(/active/);
     await expect(page.getByRole("listitem")).toHaveCount(1);
+  });
+
+  test("排序可以選「書籍類型」，同類型的書排在一起，沒分類的最後", async ({ page }) => {
+    await seedLibrary(page, [
+      { id: "n", title: "無分類書" },
+      { id: "h", title: "歷史書", categories: ["History"] },
+      { id: "f", title: "小說書", categories: ["Fiction"] },
+    ]);
+    await page.getByRole("button", { name: /我的書櫃/ }).click();
+    await page.getByRole("button", { name: "全部", exact: true }).click();
+    await page.getByLabel("排序方式").selectOption({ label: "排序：書籍類型" });
+    const titles = await page.locator(".book-card__body > h3").allTextContents();
+    expect(titles[titles.length - 1]).toBe("無分類書");
+    expect(titles).toHaveLength(3);
   });
 
   test("點封面會跳出大圖視窗，可以關閉", async ({ page }) => {
