@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanCover, coverSources } from "./cover";
+import { cleanCover, coverSources, hiResCover } from "./cover";
 
 describe("cleanCover", () => {
   it("移除 edge=curl（折角）", () => {
@@ -41,5 +41,19 @@ describe("coverSources", () => {
   it("使用者自己上傳的圖（data URL）不會被改動", () => {
     const dataUrl = "data:image/jpeg;base64,AAAA";
     expect(coverSources({ thumbnail: dataUrl })).toEqual([dataUrl]);
+  });
+});
+
+describe("hiResCover", () => {
+  it("Google Books 縮圖加上 fife=w800，已經有就不重複加", () => {
+    const url = "https://books.google.com/books/content?id=abc&printsec=frontcover&img=1&zoom=1&source=gbs_api";
+    expect(hiResCover(url)).toBe(`${url}&fife=w800`);
+    expect(hiResCover(`${url}&fife=w800`)).toBe(`${url}&fife=w800`);
+  });
+  it("Open Library 換成大圖；自己上傳的圖不變", () => {
+    expect(hiResCover("https://covers.openlibrary.org/b/isbn/9781234567890-M.jpg?default=false")).toBe(
+      "https://covers.openlibrary.org/b/isbn/9781234567890-L.jpg?default=false",
+    );
+    expect(hiResCover("data:image/jpeg;base64,AAAA")).toBe("data:image/jpeg;base64,AAAA");
   });
 });

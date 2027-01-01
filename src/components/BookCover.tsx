@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { coverSources } from "../utils/cover";
+import { coverSources, hiResCover } from "../utils/cover";
 import type { BookSummary } from "../types/book";
 
 interface Props {
@@ -11,6 +11,7 @@ export default function BookCover({ book }: Props) {
   const sources = coverSources(book);
   const [failed, setFailed] = useState(0);
   const [zoomed, setZoomed] = useState(false);
+  const [hiResFailed, setHiResFailed] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const src = sources[failed];
 
@@ -43,7 +44,13 @@ export default function BookCover({ book }: Props) {
       >
         {zoomed && (
           <>
-            <img className="cover-zoom__img" src={src} alt={`${book.title} 封面大圖`} referrerPolicy="no-referrer" />
+            <img
+              className="cover-zoom__img"
+              src={hiResFailed ? src : hiResCover(src)}
+              alt={`${book.title} 封面大圖`}
+              referrerPolicy="no-referrer"
+              onError={() => setHiResFailed(true)}
+            />
             <button
               type="button"
               className="cover-zoom__close"

@@ -65,19 +65,22 @@ test.describe("搜尋與加入書櫃", () => {
     await expect(page.getByRole("button", { name: "掃條碼" })).toBeVisible();
   });
 
-  test("手機版：標題與搜尋框置中，掃條碼按鈕在搜尋框下方", async ({ page }) => {
+  test("手機版：標題與搜尋框置中，「掃條碼」和「手動新增」文字並排在搜尋框下方", async ({ page }) => {
     await mockNetwork(page);
     await page.setViewportSize({ width: 390, height: 800 });
     await page.goto("/");
 
     const search = await page.getByLabel("搜尋書籍").boundingBox();
     const scan = await page.getByRole("button", { name: "掃條碼" }).boundingBox();
+    const manual = await page.getByRole("button", { name: "找不到書？手動新增" }).boundingBox();
     const title = await page.getByRole("heading", { level: 1 }).boundingBox();
-    expect(search && scan && title).toBeTruthy();
+    expect(search && scan && manual && title).toBeTruthy();
     expect(Math.abs(search!.x + search!.width / 2 - 195)).toBeLessThan(4);
+    expect(search!.width).toBeLessThan(358); // 比整個版面窄
     expect(Math.abs(title!.x + title!.width / 2 - 195)).toBeLessThan(40);
     expect(scan!.y).toBeGreaterThanOrEqual(search!.y + search!.height);
-    expect(Math.abs(scan!.x + scan!.width / 2 - 195)).toBeLessThan(4);
+    expect(Math.abs(scan!.y - manual!.y)).toBeLessThan(6); // 同一排
+    expect(scan!.x + scan!.width).toBeLessThanOrEqual(manual!.x);
   });
 });
 

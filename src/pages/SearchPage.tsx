@@ -63,9 +63,6 @@ export default function SearchPage({ library, onChangeStatus }: Props) {
           placeholder="搜尋書名、作者或 ISBN"
           aria-label="搜尋書籍"
         />
-        <button type="button" className="scan-btn" onClick={() => setScanning(true)}>
-          掃條碼
-        </button>
       </div>
       {scanning && (
         <Suspense fallback={null}>
@@ -79,14 +76,19 @@ export default function SearchPage({ library, onChangeStatus }: Props) {
         </Suspense>
       )}
 
-      <button
-        type="button"
-        className="manual-toggle"
-        aria-expanded={showForm}
-        onClick={() => setShowForm((v) => !v)}
-      >
-        {showForm ? "收起手動新增" : "找不到書？手動新增"}
-      </button>
+      <div className="search-links">
+        <button type="button" className="scan-btn" onClick={() => setScanning(true)}>
+          掃條碼
+        </button>
+        <button
+          type="button"
+          className="manual-toggle"
+          aria-expanded={showForm}
+          onClick={() => setShowForm((v) => !v)}
+        >
+          {showForm ? "收起手動新增" : "找不到書？手動新增"}
+        </button>
+      </div>
       {showForm && <ManualBookForm onAdd={onChangeStatus} />}
 
       {loading && <p>搜尋中…</p>}

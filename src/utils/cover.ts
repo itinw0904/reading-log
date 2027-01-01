@@ -17,3 +17,17 @@ export function coverSources(book: { thumbnail?: string; isbn?: string }): strin
   if (book.isbn) sources.push(openLibraryCover(book.isbn));
   return sources;
 }
+
+/**
+ * 點開放大時用的高解析度網址。
+ * - Google Books：再加上 fife=w800，回傳寬 800px 的圖（預設縮圖只有 128px 寬）。
+ * - Open Library：-M（中）換成 -L（大）。
+ * - 自己上傳的圖（data:）維持原樣。
+ */
+export function hiResCover(url: string): string {
+  if (url.startsWith("data:")) return url;
+  if (/^https:\/\/books\.google\.com\/books\/content/.test(url)) {
+    return /[?&]fife=/.test(url) ? url : `${url}${url.includes("?") ? "&" : "?"}fife=w800`;
+  }
+  return url.replace(/-M\.jpg/, "-L.jpg");
+}

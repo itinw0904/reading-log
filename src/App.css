@@ -1381,3 +1381,37 @@
 .library-count {
   text-align: center;
 }
+
+/* ---------- 搜尋頁：搜尋框縮窄；「掃條碼」改成文字連結，和「手動新增」並排 ---------- */
+.page--search .search-row {
+  width: min(86%, 420px);
+  max-width: 420px;
+}
+
+.search-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: 10px 0 12px;
+}
+
+.search-links .manual-toggle,
+.page--search .search-links .manual-toggle {
+  margin: 0;
+}
+
+.search-links .scan-btn {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  font-size: 13px;
+  color: var(--soft);
+  text-decoration: underline;
+}
+
+.search-links .scan-btn:hover {
+  background: none;
+  color: var(--ink);
+}
