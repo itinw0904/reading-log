@@ -1617,10 +1617,6 @@
   cursor: pointer;
 }
 
-.cat-fab__list button span:last-child {
-  color: var(--soft);
-}
-
 @media (min-width: 1024px) {
   .cat-fab {
     display: none;

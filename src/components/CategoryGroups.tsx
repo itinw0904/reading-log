@@ -80,7 +80,6 @@ export default function CategoryGroups({ books, renderBook, reorder }: Props) {
                     }}
                   >
                     <span className="cat-menu__label">{g.label}</span>
-                    <span>{g.books.length}</span>
                   </button>
                 </li>
               ))}
