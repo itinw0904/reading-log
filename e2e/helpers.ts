@@ -36,6 +36,7 @@ interface SeedBook {
   authors?: string[];
   finishedAt?: string;
   note?: string;
+  highlights?: string;
   addedAt?: string;
 }
 

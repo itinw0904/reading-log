@@ -20,7 +20,7 @@ interface Props {
   onChangeStatus: (book: BookSummary, status: ReadingStatus) => void;
   onRemove: (id: string) => void;
   onRestore: (book: LibraryBook, index: number) => void;
-  onUpdateNote: (id: string, note?: string) => void;
+  onUpdateReview: (id: string, review: { note?: string; highlights?: string }) => void;
   onUpdateFinishedAt: (id: string, finishedAt: string) => void;
   onChangeCover: (id: string, dataUrl: string) => void;
   onImport: (books: LibraryBook[]) => void;
@@ -31,7 +31,7 @@ export default function LibraryPage({
   onChangeStatus,
   onRemove,
   onRestore,
-  onUpdateNote,
+  onUpdateReview,
   onUpdateFinishedAt,
   onChangeCover,
   onImport,
@@ -153,7 +153,7 @@ export default function LibraryPage({
                 onChange={(iso) => onUpdateFinishedAt(book.id, iso)}
               />
             )}
-            <ReviewEditor book={book} onSave={(note) => onUpdateNote(book.id, note)} />
+            <ReviewEditor book={book} onSave={(review) => onUpdateReview(book.id, review)} />
           </BookCard>
         ))}
       </ul>

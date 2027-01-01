@@ -123,6 +123,46 @@ test.describe("我的書單", () => {
     await expect(full).toBeHidden();
   });
 
+  test("心得與重點摘錄用分頁籤切換，存好後在閱讀視窗看得到", async ({ page }) => {
+    await mockNetwork(page);
+    await seedLibrary(page, [{ id: "a", title: "已讀的書", status: "done" }]);
+    await page.getByRole("button", { name: /我的書單/ }).click();
+
+    const card = page.getByRole("listitem").filter({ hasText: "已讀的書" });
+    await card.getByRole("button", { name: "寫心得" }).click();
+    const dialog = card.getByRole("dialog", { name: "已讀的書 的心得" });
+    await dialog.getByLabel("心得").fill("整體很喜歡");
+    await dialog.getByRole("tab", { name: "重點摘錄" }).click();
+    await dialog.getByLabel("重點摘錄").fill("第 42 頁：重要的是過程。");
+    await dialog.getByRole("button", { name: "儲存" }).click();
+    await expect(dialog).toBeHidden();
+
+    await card.getByRole("button", { name: "看心得" }).click();
+    const read = card.getByRole("dialog", { name: "已讀的書 的完整心得" });
+    await expect(read.locator(".review-dialog__full")).toHaveText("整體很喜歡");
+    await read.getByRole("tab", { name: "重點摘錄" }).click();
+    await expect(read.locator(".review-dialog__full")).toHaveText("第 42 頁：重要的是過程。");
+
+    // 重新整理後仍在
+    await page.reload();
+    await page.getByRole("button", { name: /我的書單/ }).click();
+    await page.getByRole("button", { name: "看心得" }).click();
+    await page.getByRole("tab", { name: "重點摘錄" }).click();
+    await expect(page.locator(".review-dialog__full")).toHaveText("第 42 頁：重要的是過程。");
+  });
+
+  test("只有重點摘錄、沒有心得時，閱讀視窗預設開在重點摘錄", async ({ page }) => {
+    await mockNetwork(page);
+    await seedLibrary(page, [{ id: "a", title: "已讀的書", status: "done", highlights: "只有摘錄" }]);
+    await page.getByRole("button", { name: /我的書單/ }).click();
+
+    const card = page.getByRole("listitem").filter({ hasText: "已讀的書" });
+    await card.getByRole("button", { name: "看心得" }).click();
+    await expect(card.locator(".review-dialog__full")).toHaveText("只有摘錄");
+    await card.getByRole("tab", { name: "心得" }).click();
+    await expect(card.getByText("還沒有寫心得。")).toBeVisible();
+  });
+
   test("寫到一半關掉或重新整理，草稿還在；按捨棄才會丟掉", async ({ page }) => {
     await mockNetwork(page);
     await seedLibrary(page, [{ id: "a", title: "已讀的書", status: "done" }]);

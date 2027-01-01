@@ -61,6 +61,16 @@ test.describe("無障礙（axe）", () => {
     await expectNoViolations(page);
   });
 
+  test("書單頁：看心得視窗（分頁籤）", async ({ page }) => {
+    await mockNetwork(page);
+    await seedLibrary(page, [{ id: "a", title: "已讀的書", status: "done", note: "很好看", highlights: "重點段落" }]);
+    await page.getByRole("button", { name: /我的書單/ }).click();
+    await page.getByRole("button", { name: "看心得" }).click();
+    await expectNoViolations(page);
+    await page.getByRole("tab", { name: "重點摘錄" }).click();
+    await expectNoViolations(page);
+  });
+
   test("統計頁：有資料與空白", async ({ page }) => {
     await mockNetwork(page);
     await seedLibrary(page, BOOKS);

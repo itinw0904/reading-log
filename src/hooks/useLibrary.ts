@@ -53,8 +53,8 @@ export function useLibrary() {
     setLibrary((prev) => insertAt(prev, book, index));
   }, []);
 
-  const updateNote = useCallback((id: string, note?: string) => {
-    setLibrary((prev) => prev.map((b) => (b.id === id ? { ...b, note } : b)));
+  const updateReview = useCallback((id: string, review: { note?: string; highlights?: string }) => {
+    setLibrary((prev) => prev.map((b) => (b.id === id ? { ...b, ...review } : b)));
   }, []);
 
   const setFinishedAt = useCallback((id: string, finishedAt: string) => {
@@ -82,7 +82,7 @@ export function useLibrary() {
     setStatus,
     removeBook,
     restoreBook,
-    updateNote,
+    updateReview,
     setFinishedAt,
     setCover,
     importBooks,

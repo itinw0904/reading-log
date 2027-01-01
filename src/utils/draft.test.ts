@@ -43,3 +43,20 @@ describe("hasUnsavedDraft", () => {
     expect(hasUnsavedDraft("  ", undefined)).toBe(false);
   });
 });
+
+describe("重點摘錄草稿", () => {
+  it("和心得草稿各自獨立", () => {
+    saveDraft("a", "心得草稿");
+    saveDraft("a", "摘錄草稿", "highlights");
+    expect(loadDraft("a")).toBe("心得草稿");
+    expect(loadDraft("a", "highlights")).toBe("摘錄草稿");
+  });
+
+  it("clearDraft 沒指定種類時，兩種都清掉", () => {
+    saveDraft("a", "心得草稿");
+    saveDraft("a", "摘錄草稿", "highlights");
+    clearDraft("a");
+    expect(loadDraft("a")).toBeNull();
+    expect(loadDraft("a", "highlights")).toBeNull();
+  });
+});

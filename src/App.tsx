@@ -26,7 +26,7 @@ export default function App() {
     setStatus,
     removeBook,
     restoreBook,
-    updateNote,
+    updateReview,
     setFinishedAt,
     setCover,
     importBooks,
@@ -59,7 +59,7 @@ export default function App() {
           onChangeStatus={setStatus}
           onRemove={removeBook}
           onRestore={restoreBook}
-          onUpdateNote={updateNote}
+          onUpdateReview={updateReview}
           onUpdateFinishedAt={setFinishedAt}
           onChangeCover={setCover}
           onImport={importBooks}

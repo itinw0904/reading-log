@@ -20,6 +20,8 @@ export interface LibraryBook extends BookSummary {
   addedAt: string;
   finishedAt?: string;
   note?: string;
+  /** 書中的重點段落摘錄 */
+  highlights?: string;
   tags: string[];
 }
 export const STATUS_LABELS: Record<ReadingStatus, string> = {

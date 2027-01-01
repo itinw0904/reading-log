@@ -56,6 +56,7 @@ function toBook(raw: unknown): LibraryBook | null {
     addedAt,
     finishedAt: str(raw.finishedAt),
     note: str(raw.note),
+    highlights: str(raw.highlights),
     tags: strList(raw.tags) ?? [],
   };
 }

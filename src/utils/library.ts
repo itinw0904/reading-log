@@ -51,7 +51,7 @@ export function allTags(library: LibraryBook[]): string[] {
 function matchesQuery(book: LibraryBook, query: string): boolean {
   const q = query.trim().toLowerCase();
   if (!q) return true;
-  const haystack = [book.title, ...book.authors, book.note ?? "", ...book.tags].join("\n").toLowerCase();
+  const haystack = [book.title, ...book.authors, book.note ?? "", book.highlights ?? "", ...book.tags].join("\n").toLowerCase();
   return haystack.includes(q);
 }
 
