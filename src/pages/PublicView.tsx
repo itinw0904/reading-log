@@ -5,7 +5,7 @@ import CategoryGroups from "../components/CategoryGroups";
 import EmptyState from "../components/EmptyState";
 import PageTitle from "../components/PageTitle";
 import ReviewReader from "../components/ReviewReader";
-import { openBookYellow, twoBooks } from "../assets/illustrations";
+import { giftBooks, openBookYellow } from "../assets/illustrations";
 import { fetchPublicLibrary } from "../lib/publicLibrary";
 import { SORT_LABELS, viewBooks } from "../utils/library";
 import type { SortKey } from "../utils/library";
@@ -107,7 +107,7 @@ export default function PublicView({ slug }: { slug: string }) {
 
       {library && page === "library" && (
         <main className="page page--center">
-          <PageTitle icon={twoBooks}>{slug} 的書櫃</PageTitle>
+          <PageTitle icon={giftBooks}>{slug} 的書櫃</PageTitle>
 
           {library.length === 0 ? (
             <EmptyState image={openBookYellow}>這裡還沒有公開的書。</EmptyState>

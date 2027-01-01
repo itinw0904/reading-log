@@ -42,9 +42,9 @@ body::before {
   position: fixed;
   right: 12px;
   bottom: 72px;
-  width: clamp(110px, 16vw, 180px);
-  aspect-ratio: 180 / 133;
-  background: url("./assets/open-book-wave.png") no-repeat center / contain;
+  width: clamp(72px, 9vw, 110px);
+  aspect-ratio: 240 / 296;
+  background: url("./assets/books-stack.png") no-repeat center / contain;
   opacity: 0.7;
   pointer-events: none;
   z-index: -1;
