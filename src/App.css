@@ -1129,7 +1129,7 @@
   padding: 0;
   color: var(--ink);
   background: #d6fb61;
-  border: 1.5px solid var(--frame);
+  border: none;
   border-radius: 50%;
   box-shadow: 0 3px 10px rgba(28, 43, 55, 0.18);
   cursor: pointer;
@@ -1551,18 +1551,15 @@
 }
 
 .cat-fab__btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  display: grid;
+  place-items: center;
+  width: 46px;
   height: 46px;
-  padding: 0 16px;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
+  padding: 0;
   color: var(--ink);
   background: #d6fb61;
-  border: 1.5px solid var(--frame);
-  border-radius: 999px;
+  border: none;
+  border-radius: 50%;
   box-shadow: 0 3px 10px rgba(28, 43, 55, 0.18);
   cursor: pointer;
 }

@@ -97,7 +97,6 @@ export default function CategoryGroups({ books, renderBook, reorder }: Props) {
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
               <path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
             </svg>
-            <span>類別</span>
           </button>
         </div>
       )}
