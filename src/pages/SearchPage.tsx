@@ -53,7 +53,7 @@ export default function SearchPage({ library, onChangeStatus }: Props) {
   const error = current?.error ?? null;
 
   return (
-    <main className="page">
+    <main className="page page--search">
       <PageTitle icon={arcBooks}>我的讀書紀錄</PageTitle>
       <div className="search-row">
         <input

@@ -49,6 +49,21 @@ test.describe("搜尋與加入書單", () => {
     await page.getByRole("button", { name: "加入書單" }).click();
     await expect(page.getByRole("alert")).toHaveText("請輸入書名");
   });
+
+  test("電腦版不顯示掃條碼且搜尋框置中；窄螢幕仍可掃條碼", async ({ page }) => {
+    await mockNetwork(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "掃條碼" })).toBeHidden();
+
+    const box = await page.getByLabel("搜尋書籍").boundingBox();
+    expect(box).not.toBeNull();
+    const center = box!.x + box!.width / 2;
+    expect(Math.abs(center - 640)).toBeLessThan(4);
+
+    await page.setViewportSize({ width: 390, height: 800 });
+    await expect(page.getByRole("button", { name: "掃條碼" })).toBeVisible();
+  });
 });
 
 test.describe("我的書單", () => {
@@ -244,6 +259,28 @@ test.describe("我的書單", () => {
 
     await page.getByRole("button", { name: "復原" }).click();
     await expect(titles).toHaveText(["第二本", "第一本"]);
+  });
+
+  test("往下捲之後出現「回到頂端」，按下會回到最上面", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 700 });
+    await seedLibrary(
+      page,
+      Array.from({ length: 24 }, (_, i) => ({
+        id: `b${i}`,
+        title: `書${i}`,
+        addedAt: `2026-01-01T00:${String(i).padStart(2, "0")}:00.000Z`,
+      })),
+    );
+    await page.getByRole("button", { name: /我的書單/ }).click();
+    await expect(page.getByRole("button", { name: "回到頂端" })).toHaveCount(0);
+
+    await page.evaluate(() => window.scrollTo(0, 1500));
+    const top = page.getByRole("button", { name: "回到頂端" });
+    await expect(top).toBeVisible();
+
+    await top.click();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(top).toHaveCount(0);
   });
 });
 

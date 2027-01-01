@@ -94,6 +94,7 @@ test.describe("無障礙（axe）", () => {
   });
 
   test("掃條碼視窗（沒有相機時的說明畫面）", async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 700 }); // 電腦版寬度才會隱藏掃條碼
     await mockNetwork(page);
     await page.goto("/");
     await page.getByRole("button", { name: "掃條碼" }).click();

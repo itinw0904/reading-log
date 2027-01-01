@@ -1,6 +1,7 @@
 :root {
   --bg: #f3f7f7;
   --ink: #1c2b37;
+  --frame: #57595b; /* 線框與深色底（原本的近黑色） */
   --soft: #55697a;
   --indigo: #2a5675;
   --wash: #e4eef2;

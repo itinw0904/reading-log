@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
+import BackToTop from "../components/BackToTop";
 import BookCard from "../components/BookCard";
 import EmptyState from "../components/EmptyState";
 import PageTitle from "../components/PageTitle";
@@ -143,6 +144,7 @@ export default function PublicView({ slug }: { slug: string }) {
       )}
 
       <footer className="footer">書籍資料來源：Google Books</footer>
+      <BackToTop />
     </>
   );
 }

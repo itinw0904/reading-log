@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import SearchPage from "./pages/SearchPage";
 import LibraryPage from "./pages/LibraryPage";
 import AccountBar from "./components/AccountBar";
+import BackToTop from "./components/BackToTop";
 import PublicView from "./pages/PublicView";
 import { slugFromSearch } from "./utils/slug";
 import { useAuth } from "./hooks/useAuth";
@@ -114,6 +115,7 @@ function OwnerApp() {
       )}
 
       <footer className="footer">書籍資料來源：Google Books</footer>
+      <BackToTop />
     </>
   );
 }
