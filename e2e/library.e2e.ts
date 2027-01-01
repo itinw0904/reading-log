@@ -120,6 +120,9 @@ test.describe("搜尋與加入書櫃", () => {
     expect(Math.abs(search!.x + search!.width / 2 - 195)).toBeLessThan(4);
     expect(search!.width).toBeLessThan(358); // 比整個版面窄
     expect(Math.abs(title!.x + title!.width / 2 - 195)).toBeLessThan(40);
+    // 標題「文字」本身也要對準正中央（插圖在文字右邊，不影響置中）
+    const titleText = await page.locator(".page-title > span").boundingBox();
+    expect(Math.abs(titleText!.x + titleText!.width / 2 - 195)).toBeLessThan(4);
     expect(scan!.y).toBeGreaterThanOrEqual(search!.y + search!.height);
     expect(Math.abs(scan!.y - manual!.y)).toBeLessThan(6); // 同一排
     expect(scan!.x + scan!.width).toBeLessThanOrEqual(manual!.x);

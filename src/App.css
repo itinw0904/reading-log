@@ -1082,8 +1082,8 @@
   font: inherit;
   font-size: 14px;
   color: var(--ink);
-  background: #d6fb61;
-  border: 1.5px solid #d6fb61;
+  background: transparent;
+  border: 1.5px solid var(--frame);
   border-radius: 999px;
   cursor: pointer;
 }
@@ -1091,7 +1091,7 @@
 .share__form button:hover:not(:disabled),
 .share__link button:hover,
 .share__bulk button:hover:not(:disabled) {
-  filter: brightness(0.95);
+  background: rgba(214, 251, 97, 0.35);
 }
 
 .share__form button:disabled,
@@ -1332,6 +1332,25 @@
 /* ---------- 手機／平板：搜尋頁標題與搜尋框置中，掃條碼按鈕放在搜尋框下方 ---------- */
 .page--search .page-title {
   justify-content: center;
+}
+
+/* 手機／平板：標題文字本身要對準搜尋框與下方文字的正中央，插圖放在文字右邊、不影響置中 */
+@media (max-width: 1023px) {
+  .page--search .page-title {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .page--search .page-title > span {
+    grid-column: 2;
+  }
+
+  .page--search .page-title > img {
+    grid-column: 3;
+    justify-self: start;
+  }
 }
 
 .page--search .search-row {
