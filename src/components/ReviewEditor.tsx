@@ -94,7 +94,7 @@ export default function ReviewEditor({ book, onSave }: Props) {
         <ReviewReader book={book} />
         <button
           type="button"
-          className={`review__toggle${!hasContent || pending ? " review__toggle--hl" : ""}`}
+          className="review__toggle"
           onClick={open}
         >
           {pending

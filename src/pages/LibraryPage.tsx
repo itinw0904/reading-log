@@ -166,7 +166,7 @@ export default function LibraryPage({
             {userId && (
               <ShareToggle
                 title={book.title}
-                checked={book.public === true}
+                checked={book.public !== false}
                 onChange={(checked) => onSetPublic(book.id, checked)}
               />
             )}
@@ -179,7 +179,7 @@ export default function LibraryPage({
       {userId && (
         <SharePanel
           userId={userId}
-          publicCount={library.filter((b) => b.public).length}
+          publicCount={library.filter((b) => b.public !== false).length}
           total={library.length}
           onSetAllPublic={onSetAllPublic}
         />

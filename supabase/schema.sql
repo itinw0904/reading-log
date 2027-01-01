@@ -25,7 +25,7 @@ create policy "own books delete" on public.books
   for delete to authenticated using (user_id = auth.uid());
 
 -- ---------- 瀏覽模式（公開給一般讀者看）----------
--- 讀者用專屬代號（slug）開啟書單。只有你標成「公開」的書，才會從 get_public_library 回傳；
+-- 讀者用專屬代號（slug）開啟書單。預設所有書都公開，只有你明確標成「不公開」的書不會從 get_public_library 回傳；
 -- 其他書、登入資訊都不會外流。執行這段前，請先執行上面的 books 資料表。
 
 create table public.profiles (
@@ -56,7 +56,7 @@ as $$
   select coalesce(jsonb_agg(b.data order by b.updated_at desc), '[]'::jsonb)
   from public.books b
   join public.profiles p on p.user_id = b.user_id
-  where p.slug = p_slug and (b.data ->> 'public') = 'true';
+  where p.slug = p_slug and (b.data ->> 'public') is distinct from 'false';
 $$;
 
 revoke all on function public.get_public_library(text) from public;

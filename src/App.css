@@ -76,9 +76,9 @@
 
 .nav button[aria-current="true"],
 .filters button.active {
-  color: #fff;
-  background: var(--btn-deep); /* 白字要有足夠的對比（4.5:1 以上） */
-  border-color: var(--btn-deep);
+  color: var(--ink); /* 螢光綠底配深色字，對比足夠 */
+  background: #d6fb61;
+  border-color: #d6fb61;
 }
 
 .filters {
@@ -355,7 +355,7 @@
 .tabs__tab--on {
   color: var(--ink);
   font-weight: 600;
-  border-bottom-color: var(--btn-deep);
+  border-bottom-color: #d6fb61;
 }
 
 .review-dialog__empty {
@@ -394,9 +394,9 @@
 }
 
 .review-dialog__actions .review-dialog__save {
-  color: #fff;
-  background: var(--btn-deep);
-  border-color: var(--btn-deep);
+  color: var(--ink);
+  background: #d6fb61;
+  border-color: #d6fb61;
 }
 
 .review__buttons {
@@ -515,7 +515,7 @@
 .scan-dialog__view {
   position: relative;
   aspect-ratio: 4 / 3;
-  background: #000;
+  background: #57595b;
 }
 
 .scan-dialog__view video {
@@ -617,7 +617,7 @@
   padding: 10px 14px 10px 18px;
   font-size: 14px;
   color: #fff;
-  background: var(--ink);
+  background: #57595b; /* 白字對比約 7:1 */
   border-radius: 999px;
   box-shadow: 0 4px 16px rgba(28, 43, 55, 0.3);
   transform: translateX(-50%);
@@ -792,8 +792,9 @@
 .manual-form button[type="submit"] {
   justify-self: start;
   padding: 8px 20px;
-  color: #fff;
-  background: var(--btn-deep);
+  color: var(--ink);
+  background: #d6fb61;
+  border-color: #d6fb61;
 }
 
 .manual-form__error {

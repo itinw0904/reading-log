@@ -58,11 +58,11 @@ export function useLibrary() {
   }, []);
 
   const setPublic = useCallback((id: string, isPublic: boolean) => {
-    setLibrary((prev) => prev.map((b) => (b.id === id ? { ...b, public: isPublic ? true : undefined } : b)));
+    setLibrary((prev) => prev.map((b) => (b.id === id ? { ...b, public: isPublic ? undefined : false } : b)));
   }, []);
 
   const setAllPublic = useCallback((isPublic: boolean) => {
-    setLibrary((prev) => prev.map((b) => ({ ...b, public: isPublic ? true : undefined })));
+    setLibrary((prev) => prev.map((b) => ({ ...b, public: isPublic ? undefined : false })));
   }, []);
 
   const setFinishedAt = useCallback((id: string, finishedAt: string) => {

@@ -57,7 +57,7 @@ function toBook(raw: unknown): LibraryBook | null {
     finishedAt: str(raw.finishedAt),
     note: str(raw.note),
     highlights: str(raw.highlights),
-    public: raw.public === true ? true : undefined,
+    public: raw.public === false ? false : undefined,
     tags: strList(raw.tags) ?? [],
   };
 }

@@ -22,7 +22,7 @@ export interface LibraryBook extends BookSummary {
   note?: string;
   /** 書中的重點段落摘錄 */
   highlights?: string;
-  /** 是否公開給一般讀者看（瀏覽模式）。沒設定就是不公開。 */
+  /** 是否公開給一般讀者看（瀏覽模式）。沒設定就是公開，只有明確設成 false 才不公開。 */
   public?: boolean;
   tags: string[];
 }
