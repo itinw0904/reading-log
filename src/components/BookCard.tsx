@@ -49,20 +49,14 @@ export default function BookCard({
   return (
     <li className="book-card">
       <BookCover key={book.thumbnail ?? ""} book={book} />
+      {book.id.startsWith("manual-") && (
+        <span className="book-card__tag">手動新增</span>
+      )}
       <div className="book-card__body">
         <h3 title={book.title}>{book.title}</h3>
         <p className="book-card__authors">
           {book.authors.join("、") || "作者不詳"}
         </p>
-        <div className="book-card__source">
-          {book.infoLink ? (
-            <a href={book.infoLink} target="_blank" rel="noreferrer">
-              在 Google Books 查看
-            </a>
-          ) : book.id.startsWith("manual-") ? (
-            <span className="book-card__tag">手動新增</span>
-          ) : null}
-        </div>
         <div className="book-card__actions">
           <select
             value={status ?? ""}
@@ -80,11 +74,6 @@ export default function BookCard({
               </option>
             ))}
           </select>
-          {onRemove && (
-            <button type="button" onClick={onRemove}>
-              移除
-            </button>
-          )}
         </div>
         <div className="book-card__links">
           {onChangeCover && (
@@ -143,6 +132,11 @@ export default function BookCard({
                 </div>
               </dialog>
             </>
+          )}
+          {onRemove && (
+            <button type="button" className="book-info-btn" onClick={onRemove}>
+              移除
+            </button>
           )}
         </div>
         {children && <div className="book-card__extra">{children}</div>}

@@ -99,6 +99,7 @@
 }
 
 .book-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -151,14 +152,6 @@
   overflow: hidden;
 }
 
-/* 「在 Google Books 查看」或「手動新增」佔同一格，沒有時也保留高度 */
-.book-card__source {
-  display: flex;
-  align-items: center;
-  height: 28px;
-  margin-top: 2px;
-}
-
 .book-card__links {
   display: flex;
   flex-wrap: wrap;
@@ -178,7 +171,7 @@
 }
 
 /* 行內元素在直向排列裡不要撐滿整排 */
-.book-card__body > :is(.book-card__tag, a) {
+.book-card__body > a {
   align-self: flex-start;
 }
 
@@ -189,11 +182,14 @@
 }
 
 .book-card__tag {
-  display: inline-block;
+  position: absolute;
+  top: 22px;
+  left: 22px;
   padding: 1px 10px;
   font-size: 12px;
   color: var(--indigo);
-  background: var(--wash);
+  background: var(--card);
+  border: 1px solid var(--line);
   border-radius: 999px;
 }
 
@@ -204,8 +200,9 @@
 }
 
 .book-card__actions select {
-  flex: 1 1 0;
-  min-width: 0;
+  flex: none;
+  min-width: 5.5em;
+  padding-right: 6px;
 }
 
 .book-card__actions button {
@@ -258,10 +255,16 @@
   box-sizing: border-box;
 }
 
+/* 跟「更換封面」一樣的低調文字連結，但高度留夠，手指好按 */
 .review__toggle {
-  min-height: 44px; /* 手指好按的大小 */
-  padding: 0 18px;
-  font-size: 14px;
+  min-height: 36px;
+  padding: 0;
+  font-size: 13px;
+  color: var(--indigo);
+  background: none;
+  border: none;
+  border-radius: 0;
+  text-decoration: underline;
 }
 
 /* 心得編輯視窗：靠上方顯示，手機跳出鍵盤時按鈕不會被擋住 */
@@ -360,7 +363,8 @@
 .review__buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  align-items: center;
+  gap: 0 16px;
 }
 
 .finished-date {
