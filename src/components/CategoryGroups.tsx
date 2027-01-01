@@ -107,7 +107,6 @@ export default function CategoryGroups({ books, renderBook, reorder }: Props) {
               <li key={g.label}>
                 <button type="button" onClick={() => jump(i)}>
                   <span className="cat-menu__label">{g.label}</span>
-                  <span>{g.books.length}</span>
                 </button>
               </li>
             ))}

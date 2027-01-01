@@ -1533,10 +1533,6 @@
     text-decoration-thickness: 3px;
     text-underline-offset: 3px;
   }
-
-  .cat-menu button span:last-child {
-    color: var(--soft);
-  }
 }
 
 /* 封面外圍的柔和陰影（像書封浮起來），提示「可以點開放大」 */
