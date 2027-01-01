@@ -20,7 +20,8 @@ function languageName(code: string): string {
 interface Props {
   book: BookSummary;
   status?: ReadingStatus;
-  onChangeStatus: (status: ReadingStatus) => void;
+  /** 沒有提供時是唯讀（瀏覽模式）：狀態只顯示文字，不能修改。 */
+  onChangeStatus?: (status: ReadingStatus) => void;
   onRemove?: () => void;
   onChangeCover?: (dataUrl: string) => void;
   children?: ReactNode;
@@ -58,22 +59,27 @@ export default function BookCard({
           {book.authors.join("、") || "作者不詳"}
         </p>
         <div className="book-card__actions">
-          <select
-            value={status ?? ""}
-            onChange={(e) => onChangeStatus(e.target.value as ReadingStatus)}
-            aria-label="閱讀狀態"
-          >
-            {!status && (
-              <option value="" disabled>
-                加入書單…
-              </option>
-            )}
-            {(Object.keys(STATUS_LABELS) as ReadingStatus[]).map((s) => (
-              <option key={s} value={s}>
-                {STATUS_LABELS[s]}
-              </option>
-            ))}
-          </select>
+          {!onChangeStatus && status && (
+            <span className="book-card__status">{STATUS_LABELS[status]}</span>
+          )}
+          {onChangeStatus && (
+            <select
+              value={status ?? ""}
+              onChange={(e) => onChangeStatus(e.target.value as ReadingStatus)}
+              aria-label="閱讀狀態"
+            >
+              {!status && (
+                <option value="" disabled>
+                  加入書單…
+                </option>
+              )}
+              {(Object.keys(STATUS_LABELS) as ReadingStatus[]).map((s) => (
+                <option key={s} value={s}>
+                  {STATUS_LABELS[s]}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
         <div className="book-card__links">
           {onChangeCover && (

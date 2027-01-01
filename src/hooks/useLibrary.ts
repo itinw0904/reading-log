@@ -57,6 +57,14 @@ export function useLibrary() {
     setLibrary((prev) => prev.map((b) => (b.id === id ? { ...b, ...review } : b)));
   }, []);
 
+  const setPublic = useCallback((id: string, isPublic: boolean) => {
+    setLibrary((prev) => prev.map((b) => (b.id === id ? { ...b, public: isPublic ? true : undefined } : b)));
+  }, []);
+
+  const setAllPublic = useCallback((isPublic: boolean) => {
+    setLibrary((prev) => prev.map((b) => ({ ...b, public: isPublic ? true : undefined })));
+  }, []);
+
   const setFinishedAt = useCallback((id: string, finishedAt: string) => {
     setLibrary((prev) => prev.map((b) => (b.id === id ? { ...b, finishedAt } : b)));
   }, []);
@@ -83,6 +91,8 @@ export function useLibrary() {
     removeBook,
     restoreBook,
     updateReview,
+    setPublic,
+    setAllPublic,
     setFinishedAt,
     setCover,
     importBooks,

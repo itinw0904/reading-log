@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { mockNetwork, seedLibrary } from "./helpers";
+import { mockNetwork, mockPublicLibrary, publicBook, seedLibrary } from "./helpers";
 
 /** 用 axe 掃目前畫面，列出違反 WCAG 2 A／AA 的項目；沒有違規才算過。 */
 async function expectNoViolations(page: Page) {
@@ -68,6 +68,16 @@ test.describe("無障礙（axe）", () => {
     await page.getByRole("button", { name: "看心得" }).click();
     await expectNoViolations(page);
     await page.getByRole("tab", { name: "重點摘錄" }).click();
+    await expectNoViolations(page);
+  });
+
+  test("瀏覽模式：書單與看心得視窗", async ({ page }) => {
+    await mockNetwork(page);
+    await mockPublicLibrary(page, [publicBook("a", "公開的書", { note: "心得", highlights: "摘錄" })]);
+    await page.goto("/?view=yiting");
+    await expect(page.getByRole("listitem")).toHaveCount(1);
+    await expectNoViolations(page);
+    await page.getByRole("button", { name: "看心得" }).click();
     await expectNoViolations(page);
   });
 

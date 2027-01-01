@@ -1,0 +1,98 @@
+import { expect, test } from "@playwright/test";
+import { mockNetwork, mockPublicLibrary, publicBook } from "./helpers";
+
+const BOOKS = [
+  publicBook("a", "紅樓夢", {
+    authors: ["曹雪芹"],
+    finishedAt: "2026-03-05T04:00:00.000Z",
+    note: "很好看的心得",
+    highlights: "第 1 頁：重點段落",
+  }),
+  publicBook("b", "三國演義", { authors: ["羅貫中"], status: "want" }),
+  publicBook("c", "水滸傳", { authors: ["施耐庵"], status: "reading" }),
+];
+
+test.describe("瀏覽模式", () => {
+  test("網址帶代號時只顯示公開的書，沒有任何編輯功能", async ({ page }) => {
+    await mockNetwork(page);
+    await mockPublicLibrary(page, BOOKS);
+    await page.goto("/?view=yiting");
+
+    await expect(page.getByRole("heading", { name: /yiting 的書單/ })).toBeVisible();
+    await expect(page.getByRole("listitem")).toHaveCount(3);
+
+    // 沒有編輯、搜尋加書、登入等功能
+    await expect(page.getByRole("button", { name: "移除" })).toHaveCount(0);
+    await expect(page.getByRole("combobox", { name: "閱讀狀態" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /寫心得|編輯心得/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "搜尋" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /Google 登入/ })).toHaveCount(0);
+    await expect(page.getByText("更換封面")).toHaveCount(0);
+    await expect(page.getByText("上傳封面")).toHaveCount(0);
+  });
+
+  test("可以看心得與重點摘錄的分頁籤", async ({ page }) => {
+    await mockNetwork(page);
+    await mockPublicLibrary(page, BOOKS);
+    await page.goto("/?view=yiting");
+
+    const card = page.getByRole("listitem").filter({ hasText: "紅樓夢" });
+    await expect(card.getByText("完讀日期：2026年3月5日")).toBeVisible();
+    await card.getByRole("button", { name: "看心得" }).click();
+    const dialog = card.getByRole("dialog");
+    await expect(dialog.locator(".review-dialog__full")).toHaveText("很好看的心得");
+    await dialog.getByRole("tab", { name: "重點摘錄" }).click();
+    await expect(dialog.locator(".review-dialog__full")).toHaveText("第 1 頁：重點段落");
+    await dialog.getByRole("button", { name: "關閉" }).click();
+    await expect(dialog).toBeHidden();
+
+    // 沒有心得的書不會出現「看心得」
+    const other = page.getByRole("listitem").filter({ hasText: "三國演義" });
+    await expect(other.getByRole("button", { name: "看心得" })).toHaveCount(0);
+  });
+
+  test("可以搜尋與用狀態篩選", async ({ page }) => {
+    await mockNetwork(page);
+    await mockPublicLibrary(page, BOOKS);
+    await page.goto("/?view=yiting");
+
+    await page.getByLabel("搜尋書單").fill("羅貫中");
+    await expect(page.getByRole("listitem")).toHaveCount(1);
+    await expect(page.getByRole("listitem")).toContainText("三國演義");
+
+    await page.getByLabel("搜尋書單").fill("");
+    await page.getByRole("button", { name: "在讀", exact: true }).click();
+    await expect(page.getByRole("listitem")).toHaveCount(1);
+    await expect(page.getByRole("listitem")).toContainText("水滸傳");
+  });
+
+  test("可以切到統計頁", async ({ page }) => {
+    await mockNetwork(page);
+    await mockPublicLibrary(page, BOOKS);
+    await page.goto("/?view=yiting");
+
+    await page.getByRole("button", { name: "統計" }).click();
+    await expect(page.getByRole("heading", { name: "閱讀統計" })).toBeVisible();
+  });
+
+  test("沒有公開的書時顯示說明", async ({ page }) => {
+    await mockNetwork(page);
+    await mockPublicLibrary(page, []);
+    await page.goto("/?view=yiting");
+    await expect(page.getByText("這裡還沒有公開的書。")).toBeVisible();
+  });
+
+  test("讀取失敗時顯示錯誤訊息", async ({ page }) => {
+    await mockNetwork(page);
+    await mockPublicLibrary(page, { status: 500 });
+    await page.goto("/?view=yiting");
+    await expect(page.getByRole("alert")).toHaveText("讀取失敗，請稍後再試");
+  });
+
+  test("代號格式不對時，當作一般開啟自己的書單", async ({ page }) => {
+    await mockNetwork(page);
+    await page.goto("/?view=ab");
+    await expect(page.getByRole("button", { name: "搜尋" }).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: /我的書單/ })).toBeVisible();
+  });
+});

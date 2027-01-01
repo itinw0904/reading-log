@@ -1006,3 +1006,112 @@
 .account__status--error {
   color: var(--accent);
 }
+
+
+/* ---------- 瀏覽模式、分享設定 ---------- */
+.book-card__status {
+  padding: 4px 12px;
+  font-size: 14px;
+  color: var(--btn-deep);
+  background: var(--wash);
+  border-radius: 999px;
+}
+
+.public-date {
+  margin: 0 0 4px;
+  font-size: 13px;
+}
+
+.share-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--soft);
+  cursor: pointer;
+}
+
+.share-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--btn-deep);
+}
+
+.share {
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.share h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.share__hint {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--soft);
+}
+
+.share__form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.share__form label {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.share__form input {
+  min-height: 44px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+}
+
+.share__form button,
+.share__link button,
+.share__bulk button {
+  min-height: 44px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--btn-deep);
+  background: var(--card);
+  border: 1.5px solid var(--btn);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.share__form button:disabled,
+.share__bulk button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.share__link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 12px 0 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.share__bulk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}

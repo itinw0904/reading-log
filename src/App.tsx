@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import SearchPage from "./pages/SearchPage";
 import LibraryPage from "./pages/LibraryPage";
 import AccountBar from "./components/AccountBar";
+import PublicView from "./pages/PublicView";
+import { slugFromSearch } from "./utils/slug";
 import { useAuth } from "./hooks/useAuth";
 import { useCloudSync } from "./hooks/useCloudSync";
 import { useLibrary } from "./hooks/useLibrary";
@@ -13,7 +15,13 @@ const StatsPage = lazy(loadStatsPage);
 
 type Page = "search" | "library" | "stats";
 
+/** 網址帶 ?view=代號 就是給一般讀者看的瀏覽模式；否則是自己的書單。 */
 export default function App() {
+  const slug = slugFromSearch(window.location.search);
+  return slug ? <PublicView slug={slug} /> : <OwnerApp />;
+}
+
+function OwnerApp() {
   const [page, setPage] = useState<Page>("search");
 
   useEffect(() => {
@@ -27,32 +35,57 @@ export default function App() {
     removeBook,
     restoreBook,
     updateReview,
+    setPublic,
+    setAllPublic,
     setFinishedAt,
     setCover,
     importBooks,
     replaceLibrary,
   } = useLibrary();
   const { user, signIn, signOut, available } = useAuth();
-  const { status } = useCloudSync({ userId: user?.id, library, replaceLibrary });
+  const { status } = useCloudSync({
+    userId: user?.id,
+    library,
+    replaceLibrary,
+  });
 
   return (
     <>
       <nav className="nav">
-        <button type="button" aria-current={page === "search"} onClick={() => setPage("search")}>
+        <button
+          type="button"
+          aria-current={page === "search"}
+          onClick={() => setPage("search")}
+        >
           搜尋
         </button>
-        <button type="button" aria-current={page === "library"} onClick={() => setPage("library")}>
+        <button
+          type="button"
+          aria-current={page === "library"}
+          onClick={() => setPage("library")}
+        >
           我的書單（{library.length}）
         </button>
-        <button type="button" aria-current={page === "stats"} onClick={() => setPage("stats")}>
+        <button
+          type="button"
+          aria-current={page === "stats"}
+          onClick={() => setPage("stats")}
+        >
           統計
         </button>
         {available && (
-          <AccountBar user={user} status={status} onSignIn={signIn} onSignOut={signOut} />
+          <AccountBar
+            user={user}
+            status={status}
+            onSignIn={signIn}
+            onSignOut={signOut}
+          />
         )}
       </nav>
 
-      {page === "search" && <SearchPage library={library} onChangeStatus={setStatus} />}
+      {page === "search" && (
+        <SearchPage library={library} onChangeStatus={setStatus} />
+      )}
       {page === "library" && (
         <LibraryPage
           library={library}
@@ -63,10 +96,19 @@ export default function App() {
           onUpdateFinishedAt={setFinishedAt}
           onChangeCover={setCover}
           onImport={importBooks}
+          userId={user?.id}
+          onSetPublic={setPublic}
+          onSetAllPublic={setAllPublic}
         />
       )}
       {page === "stats" && (
-        <Suspense fallback={<main className="page"><p>載入中…</p></main>}>
+        <Suspense
+          fallback={
+            <main className="page">
+              <p>載入中…</p>
+            </main>
+          }
+        >
           <StatsPage library={library} />
         </Suspense>
       )}

@@ -56,3 +56,33 @@ export async function seedLibrary(page: Page, books: SeedBook[]): Promise<void> 
   ]);
   await page.reload();
 }
+
+const CORS = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-headers": "*",
+  "access-control-allow-methods": "GET, POST, OPTIONS",
+};
+
+/** 攔截「取得公開書單」的雲端請求，回傳指定的書（或指定的錯誤）。 */
+export async function mockPublicLibrary(page: Page, books: unknown[] | { status: number }) {
+  await page.route("**/rest/v1/rpc/get_public_library", async (route) => {
+    if (route.request().method() === "OPTIONS") {
+      return route.fulfill({ status: 204, headers: CORS });
+    }
+    if (!Array.isArray(books)) {
+      return route.fulfill({ status: books.status, headers: CORS, contentType: "application/json", body: "{}" });
+    }
+    return route.fulfill({ status: 200, headers: CORS, contentType: "application/json", body: JSON.stringify(books) });
+  });
+}
+
+export const publicBook = (id: string, title: string, extra: Record<string, unknown> = {}) => ({
+  id,
+  title,
+  authors: ["作者"],
+  status: "done",
+  addedAt: "2026-01-01T00:00:00.000Z",
+  tags: [],
+  public: true,
+  ...extra,
+});

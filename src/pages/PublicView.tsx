@@ -1,0 +1,148 @@
+import { lazy, Suspense, useEffect, useState } from "react";
+import BookCard from "../components/BookCard";
+import EmptyState from "../components/EmptyState";
+import PageTitle from "../components/PageTitle";
+import ReviewReader from "../components/ReviewReader";
+import { openBookYellow, twoBooks } from "../assets/illustrations";
+import { fetchPublicLibrary } from "../lib/publicLibrary";
+import { viewBooks } from "../utils/library";
+import { STATUS_LABELS } from "../types/book";
+import type { LibraryBook, ReadingStatus } from "../types/book";
+
+const StatsPage = lazy(() => import("./StatsPage"));
+
+type Filter = ReadingStatus | "all";
+type Page = "library" | "stats";
+
+function formatDate(iso: string): string {
+  return new Date(iso).toLocaleDateString("zh-TW", {
+    timeZone: "Asia/Taipei",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+}
+
+/** 一般讀者看到的瀏覽模式：只有公開的書、心得與摘錄，沒有任何編輯功能。 */
+export default function PublicView({ slug }: { slug: string }) {
+  const [library, setLibrary] = useState<LibraryBook[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [page, setPage] = useState<Page>("library");
+  const [filter, setFilter] = useState<Filter>("all");
+  const [query, setQuery] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchPublicLibrary(slug)
+      .then((books) => !cancelled && setLibrary(books))
+      .catch(
+        (err: unknown) =>
+          !cancelled &&
+          setError(err instanceof Error ? err.message : "讀取失敗"),
+      );
+    return () => {
+      cancelled = true;
+    };
+  }, [slug]);
+
+  const books = library
+    ? viewBooks(library, { status: filter, query, tag: null, sort: "added" })
+    : [];
+
+  return (
+    <>
+      <nav className="nav">
+        <button
+          type="button"
+          aria-current={page === "library"}
+          onClick={() => setPage("library")}
+        >
+          書單{library ? `（${library.length}）` : ""}
+        </button>
+        <button
+          type="button"
+          aria-current={page === "stats"}
+          onClick={() => setPage("stats")}
+        >
+          統計
+        </button>
+      </nav>
+
+      {error && (
+        <main className="page">
+          <p role="alert">{error}</p>
+        </main>
+      )}
+      {!error && library === null && (
+        <main className="page">
+          <p>載入中…</p>
+        </main>
+      )}
+
+      {library && page === "library" && (
+        <main className="page">
+          <PageTitle icon={twoBooks}>{slug} 的書單</PageTitle>
+
+          {library.length === 0 ? (
+            <EmptyState image={openBookYellow}>這裡還沒有公開的書。</EmptyState>
+          ) : (
+            <>
+              <div className="filters">
+                {(["all", "want", "reading", "done"] as const).map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    className={f === filter ? "active" : ""}
+                    onClick={() => setFilter(f)}
+                  >
+                    {f === "all" ? "全部" : STATUS_LABELS[f]}
+                  </button>
+                ))}
+              </div>
+              <div className="library-tools">
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="搜尋書名、作者、心得"
+                  aria-label="搜尋書單"
+                />
+              </div>
+              {books.length === 0 && <p>沒有符合條件的書。</p>}
+              <ul className="book-list">
+                {books.map((book) => (
+                  <BookCard key={book.id} book={book} status={book.status}>
+                    {book.status === "done" && book.finishedAt && (
+                      <p className="public-date">
+                        完讀日期：{formatDate(book.finishedAt)}
+                      </p>
+                    )}
+                    <div className="review">
+                      <div className="review__buttons">
+                        <ReviewReader book={book} />
+                      </div>
+                    </div>
+                  </BookCard>
+                ))}
+              </ul>
+            </>
+          )}
+        </main>
+      )}
+
+      {library && page === "stats" && (
+        <Suspense
+          fallback={
+            <main className="page">
+              <p>載入中…</p>
+            </main>
+          }
+        >
+          <StatsPage library={library} />
+        </Suspense>
+      )}
+
+      <footer className="footer">書籍資料來源：Google Books</footer>
+    </>
+  );
+}

@@ -6,6 +6,8 @@ import EmptyState from "../components/EmptyState";
 import PageTitle from "../components/PageTitle";
 import UndoToast from "../components/UndoToast";
 import ReviewEditor from "../components/ReviewEditor";
+import ShareToggle from "../components/ShareToggle";
+import SharePanel from "../components/SharePanel";
 import { openBookYellow, twoBooks } from "../assets/illustrations";
 import { downloadBackup, parseBackup } from "../utils/backup";
 import { SORT_LABELS, viewBooks } from "../utils/library";
@@ -24,6 +26,10 @@ interface Props {
   onUpdateFinishedAt: (id: string, finishedAt: string) => void;
   onChangeCover: (id: string, dataUrl: string) => void;
   onImport: (books: LibraryBook[]) => void;
+  /** 登入後才有：設定公開的書與專屬網址 */
+  userId?: string;
+  onSetPublic: (id: string, isPublic: boolean) => void;
+  onSetAllPublic: (isPublic: boolean) => void;
 }
 
 export default function LibraryPage({
@@ -35,6 +41,9 @@ export default function LibraryPage({
   onUpdateFinishedAt,
   onChangeCover,
   onImport,
+  userId,
+  onSetPublic,
+  onSetAllPublic,
 }: Props) {
   const [filter, setFilter] = useState<Filter>("all");
   const fileRef = useRef<HTMLInputElement>(null);
@@ -154,11 +163,27 @@ export default function LibraryPage({
               />
             )}
             <ReviewEditor book={book} onSave={(review) => onUpdateReview(book.id, review)} />
+            {userId && (
+              <ShareToggle
+                title={book.title}
+                checked={book.public === true}
+                onChange={(checked) => onSetPublic(book.id, checked)}
+              />
+            )}
           </BookCard>
         ))}
       </ul>
 
       {removed && <UndoToast title={removed.book.title} onUndo={handleUndo} />}
+
+      {userId && (
+        <SharePanel
+          userId={userId}
+          publicCount={library.filter((b) => b.public).length}
+          total={library.length}
+          onSetAllPublic={onSetAllPublic}
+        />
+      )}
 
       <section className="backup">
         <button type="button" disabled={library.length === 0} onClick={() => downloadBackup(library)}>

@@ -1,6 +1,11 @@
 /** 草稿有兩種：心得，和書中重點摘錄。各自存一份。 */
 export type DraftKind = "note" | "highlights";
 
+export const REVIEW_TABS: { kind: DraftKind; label: string }[] = [
+  { kind: "note", label: "心得" },
+  { kind: "highlights", label: "重點摘錄" },
+];
+
 const PREFIX: Record<DraftKind, string> = {
   note: "reading-log:review-draft:",
   highlights: "reading-log:highlights-draft:",
