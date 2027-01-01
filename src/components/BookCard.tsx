@@ -50,7 +50,7 @@ export default function BookCard({
   return (
     <li className="book-card">
       <BookCover key={book.thumbnail ?? ""} book={book} />
-      {book.id.startsWith("manual-") && (
+      {onChangeStatus && book.id.startsWith("manual-") && (
         <span className="book-card__tag">手動新增</span>
       )}
       <div className="book-card__body">

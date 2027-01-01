@@ -75,6 +75,14 @@ test.describe("瀏覽模式", () => {
     await expect(page.getByRole("heading", { name: "閱讀統計" })).toBeVisible();
   });
 
+  test("手動新增的書不顯示「手動新增」標籤", async ({ page }) => {
+    await mockNetwork(page);
+    await mockPublicLibrary(page, [publicBook("manual-1", "自己加的書")]);
+    await page.goto("/?view=yiting");
+    await expect(page.getByRole("listitem").filter({ hasText: "自己加的書" })).toBeVisible();
+    await expect(page.getByText("手動新增")).toHaveCount(0);
+  });
+
   test("沒有公開的書時顯示說明", async ({ page }) => {
     await mockNetwork(page);
     await mockPublicLibrary(page, []);
