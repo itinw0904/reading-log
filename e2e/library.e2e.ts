@@ -132,7 +132,7 @@ test.describe("我的書櫃", () => {
     await seedLibrary(page, [{ id: "a", title: "已讀的書", status: "done", finishedAt: "2026-03-05T04:00:00.000Z" }]);
     await page.getByRole("button", { name: /我的書櫃/ }).click();
 
-    const card = page.getByRole("listitem").filter({ hasText: "已讀的書" });
+    const card = page.getByRole("listitem").filter({ hasText: "已讀的書" }).last();
     await card.getByRole("button", { name: "寫心得" }).click();
     const dialog = card.getByRole("dialog");
     await dialog.getByLabel("心得").fill("很好看");
@@ -142,7 +142,7 @@ test.describe("我的書櫃", () => {
 
     await page.reload();
     await page.getByRole("button", { name: /我的書櫃/ }).click();
-    const again = page.getByRole("listitem").filter({ hasText: "已讀的書" });
+    const again = page.getByRole("listitem").filter({ hasText: "已讀的書" }).last();
     await expect(again.locator(".review-dialog__full")).toHaveText("很好看");
   });
 
@@ -151,7 +151,7 @@ test.describe("我的書櫃", () => {
     await seedLibrary(page, [{ id: "a", title: "已讀的書", status: "done", note: "原本的心得" }]);
     await page.getByRole("button", { name: /我的書櫃/ }).click();
 
-    const card = page.getByRole("listitem").filter({ hasText: "已讀的書" });
+    const card = page.getByRole("listitem").filter({ hasText: "已讀的書" }).last();
     await card.getByRole("button", { name: "編輯心得" }).click();
     const dialog = card.getByRole("dialog");
     await expect(dialog.getByLabel("心得")).toHaveValue("原本的心得");
@@ -169,7 +169,7 @@ test.describe("我的書櫃", () => {
     await seedLibrary(page, [{ id: "a", title: "已讀的書", status: "done" }]);
     await page.getByRole("button", { name: /我的書櫃/ }).click();
 
-    const card = page.getByRole("listitem").filter({ hasText: "已讀的書" });
+    const card = page.getByRole("listitem").filter({ hasText: "已讀的書" }).last();
     await card.getByRole("button", { name: "寫心得" }).click();
     const dialog = card.getByRole("dialog");
     await dialog.getByLabel("心得").fill("先存著");
@@ -189,7 +189,7 @@ test.describe("我的書櫃", () => {
     await seedLibrary(page, [{ id: "a", title: "已讀的書", status: "done", note: longNote }]);
     await page.getByRole("button", { name: /我的書櫃/ }).click();
 
-    const card = page.getByRole("listitem").filter({ hasText: "已讀的書" });
+    const card = page.getByRole("listitem").filter({ hasText: "已讀的書" }).last();
     await expect(card.locator(".review-dialog__full")).toBeHidden();
     await card.getByRole("button", { name: "看心得" }).click();
     const full = card.getByRole("dialog", { name: "已讀的書 的完整心得" });
@@ -203,7 +203,7 @@ test.describe("我的書櫃", () => {
     await seedLibrary(page, [{ id: "a", title: "已讀的書", status: "done" }]);
     await page.getByRole("button", { name: /我的書櫃/ }).click();
 
-    const card = page.getByRole("listitem").filter({ hasText: "已讀的書" });
+    const card = page.getByRole("listitem").filter({ hasText: "已讀的書" }).last();
     await card.getByRole("button", { name: "寫心得" }).click();
     const dialog = card.getByRole("dialog", { name: "已讀的書 的心得" });
     await dialog.getByLabel("心得").fill("整體很喜歡");
@@ -221,9 +221,9 @@ test.describe("我的書櫃", () => {
     // 重新整理後仍在
     await page.reload();
     await page.getByRole("button", { name: /我的書櫃/ }).click();
-    await page.getByRole("button", { name: "看心得" }).click();
+    await page.locator(".book-list").getByRole("button", { name: "看心得" }).last().click();
     await page.getByRole("tab", { name: "重點摘錄" }).click();
-    await expect(page.locator(".review-dialog__full")).toHaveText("第 42 頁：重要的是過程。");
+    await expect(page.locator(".review-dialog__full").last()).toHaveText("第 42 頁：重要的是過程。");
   });
 
   test("只有重點摘錄、沒有心得時，閱讀視窗預設開在重點摘錄", async ({ page }) => {
@@ -231,7 +231,7 @@ test.describe("我的書櫃", () => {
     await seedLibrary(page, [{ id: "a", title: "已讀的書", status: "done", highlights: "只有摘錄" }]);
     await page.getByRole("button", { name: /我的書櫃/ }).click();
 
-    const card = page.getByRole("listitem").filter({ hasText: "已讀的書" });
+    const card = page.getByRole("listitem").filter({ hasText: "已讀的書" }).last();
     await card.getByRole("button", { name: "看心得" }).click();
     await expect(card.locator(".review-dialog__full")).toHaveText("只有摘錄");
     await card.getByRole("tab", { name: "心得" }).click();
@@ -243,7 +243,7 @@ test.describe("我的書櫃", () => {
     await seedLibrary(page, [{ id: "a", title: "已讀的書", status: "done" }]);
     await page.getByRole("button", { name: /我的書櫃/ }).click();
 
-    const card = page.getByRole("listitem").filter({ hasText: "已讀的書" });
+    const card = page.getByRole("listitem").filter({ hasText: "已讀的書" }).last();
     await card.getByRole("button", { name: "寫心得" }).click();
     const dialog = card.getByRole("dialog");
     await dialog.getByLabel("心得").fill("寫到一半");
@@ -447,6 +447,24 @@ test.describe("我的書櫃", () => {
     await page.getByRole("button", { name: /我的書櫃/ }).click();
     await page.getByRole("button", { name: "全部", exact: true }).click();
     expect(await headings()).toEqual(chosen);
+  });
+
+  test("有心得的書會另外出現在最上面的「看心得」群組，原本的類別裡仍保留", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await seedLibrary(page, [
+      { id: "h", title: "歷史書", categories: ["History"], note: "很有收穫" },
+      { id: "f", title: "小說書", categories: ["Fiction"] },
+    ]);
+    await page.getByRole("button", { name: /我的書櫃/ }).click();
+    await page.getByRole("button", { name: "全部", exact: true }).click();
+    const headings = await page.locator("h2.cat-group__title").allTextContents();
+    expect(headings[0]).toBe("看心得");
+    expect(headings).toContain("歷史");
+    const pinned = page.locator(".cat-group--reviews");
+    await expect(pinned.getByRole("listitem")).toHaveCount(1);
+    await expect(pinned.getByRole("heading", { name: "歷史書", level: 3 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "歷史書", level: 3 })).toHaveCount(2);
+    await expect(page.getByRole("heading", { name: "小說書", level: 3 })).toHaveCount(1);
   });
 
   test("手機版：類別 h2 顯示在每組上方，不顯示右側選單", async ({ page }) => {

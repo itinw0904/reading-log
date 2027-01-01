@@ -20,11 +20,11 @@ test.describe("瀏覽模式", () => {
 
     await expect(page.getByRole("heading", { name: /yiting 的書櫃/ })).toBeVisible();
     await expect(page).toHaveTitle("yiting的書櫃");
-    // 預設只看「已讀」
-    await expect(page.getByRole("listitem")).toHaveCount(1);
+    // 預設只看「已讀」（有心得的書另外出現在最上面的「看心得」群組，所以是 2 張卡片）
+    await expect(page.locator(".book-list > li")).toHaveCount(2);
     await expect(page.getByRole("button", { name: "已讀", exact: true })).toHaveClass(/active/);
     await page.getByRole("button", { name: "全部", exact: true }).click();
-    await expect(page.getByRole("listitem")).toHaveCount(3);
+    await expect(page.locator(".book-list > li")).toHaveCount(4);
 
     // 沒有編輯、搜尋加書、登入等功能
     await expect(page.getByRole("button", { name: "移除" })).toHaveCount(0);
@@ -41,7 +41,7 @@ test.describe("瀏覽模式", () => {
     await mockPublicLibrary(page, BOOKS);
     await page.goto("/?view=yiting");
 
-    const card = page.getByRole("listitem").filter({ hasText: "紅樓夢" });
+    const card = page.getByRole("listitem").filter({ hasText: "紅樓夢" }).last();
     await expect(card.getByText("完讀日期：2026/03/05")).toBeVisible();
     await card.getByRole("button", { name: "看心得" }).click();
     const dialog = card.getByRole("dialog");

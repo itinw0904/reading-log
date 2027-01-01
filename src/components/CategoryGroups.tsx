@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import CategoryOrderEditor from "./CategoryOrderEditor";
 import { UNCATEGORIZED } from "../utils/category";
+
+/** 置頂群組的名稱。 */
+export const REVIEWS_GROUP = "看心得";
 import { groupByCategory } from "../utils/library";
 import type { LibraryBook } from "../types/book";
 
@@ -14,7 +17,10 @@ interface Props {
 
 /** 依類別分組顯示書櫃：每組上方是置中的類別 h2；電腦版右邊有類別選單、手機版有右下角浮動按鈕，點了會捲到該類別。 */
 export default function CategoryGroups({ books, renderBook, reorder }: Props) {
-  const groups = groupByCategory(books);
+  // 最上面固定多一組「看心得」：所有寫了心得或摘錄的書（原本的類別裡仍然保留）
+  const reviewed = books.filter((b) => b.note || b.highlights);
+  const categoryGroups = groupByCategory(books);
+  const groups = reviewed.length > 0 ? [{ label: REVIEWS_GROUP, books: reviewed }, ...categoryGroups] : categoryGroups;
   const [open, setOpen] = useState(false);
   const fabRef = useRef<HTMLDivElement>(null);
 
@@ -52,7 +58,7 @@ export default function CategoryGroups({ books, renderBook, reorder }: Props) {
           </div>
         )}
         {groups.map((g, i) => (
-          <section key={g.label} id={`cat-${i}`} className="cat-group" aria-labelledby={`cat-${i}-title`}>
+          <section key={g.label} id={`cat-${i}`} className={g.label === REVIEWS_GROUP && reviewed.length > 0 && i === 0 ? "cat-group cat-group--reviews" : "cat-group"} aria-labelledby={`cat-${i}-title`}>
             <h2 id={`cat-${i}-title`} className="cat-group__title">
               <span>{g.label}</span>
             </h2>

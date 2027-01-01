@@ -57,7 +57,7 @@ test.describe("無障礙（axe）", () => {
     await mockNetwork(page);
     await seedLibrary(page, BOOKS);
     await page.getByRole("button", { name: /我的書櫃/ }).click();
-    await page.getByRole("button", { name: "編輯心得" }).click();
+    await page.getByRole("button", { name: "編輯心得" }).last().click();
     await expectNoViolations(page);
   });
 
@@ -65,7 +65,7 @@ test.describe("無障礙（axe）", () => {
     await mockNetwork(page);
     await seedLibrary(page, [{ id: "a", title: "已讀的書", status: "done", note: "很好看", highlights: "重點段落" }]);
     await page.getByRole("button", { name: /我的書櫃/ }).click();
-    await page.getByRole("button", { name: "看心得" }).click();
+    await page.locator(".book-list").getByRole("button", { name: "看心得" }).last().click();
     await expectNoViolations(page);
     await page.getByRole("tab", { name: "重點摘錄" }).click();
     await expectNoViolations(page);
@@ -75,9 +75,9 @@ test.describe("無障礙（axe）", () => {
     await mockNetwork(page);
     await mockPublicLibrary(page, [publicBook("a", "公開的書", { note: "心得", highlights: "摘錄" })]);
     await page.goto("/?view=yiting");
-    await expect(page.getByRole("listitem")).toHaveCount(1);
+    await expect(page.locator(".book-list > li")).toHaveCount(2); // 「看心得」置頂群組＋原本的類別
     await expectNoViolations(page);
-    await page.getByRole("button", { name: "看心得" }).click();
+    await page.locator(".book-list").getByRole("button", { name: "看心得" }).last().click();
     await expectNoViolations(page);
   });
 
