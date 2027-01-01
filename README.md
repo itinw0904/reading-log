@@ -67,7 +67,7 @@
 | 登入 | Supabase Auth ＋ Google OAuth |
 | 部署 | Vercel（推到 main 後自動部署） |
 | 程式碼檢查 | ESLint、`tsc` 型別檢查 |
-| 測試與 CI | Vitest（61 個單元測試）、Playwright（14 個端對端測試＋7 個 axe 無障礙檢查）、GitHub Actions |
+| 測試與 CI | Vitest（66 個單元測試）、Playwright（14 個端對端測試＋7 個 axe 無障礙檢查）、GitHub Actions |
 
 ## 設計上的幾個選擇
 

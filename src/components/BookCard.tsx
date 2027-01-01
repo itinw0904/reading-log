@@ -9,7 +9,9 @@ import { coverSources } from "../utils/cover";
 
 function languageName(code: string): string {
   try {
-    return new Intl.DisplayNames(["zh-TW"], { type: "language" }).of(code) ?? code;
+    return (
+      new Intl.DisplayNames(["zh-TW"], { type: "language" }).of(code) ?? code
+    );
   } catch {
     return code;
   }
@@ -24,7 +26,14 @@ interface Props {
   children?: ReactNode;
 }
 
-export default function BookCard({ book, status, onChangeStatus, onRemove, onChangeCover, children }: Props) {
+export default function BookCard({
+  book,
+  status,
+  onChangeStatus,
+  onRemove,
+  onChangeCover,
+  children,
+}: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const plainIntro = book.description ? plainText(book.description) : "";
   const intro = book.infoLink ? restoreBreaks(plainIntro) : plainIntro;
@@ -42,13 +51,18 @@ export default function BookCard({ book, status, onChangeStatus, onRemove, onCha
       <BookCover key={book.thumbnail ?? ""} book={book} />
       <div className="book-card__body">
         <h3 title={book.title}>{book.title}</h3>
-        {book.id.startsWith("manual-") && <span className="book-card__tag">手動新增</span>}
-        <p>{book.authors.join("、") || "作者不詳"}</p>
-        {book.infoLink && (
-          <a href={book.infoLink} target="_blank" rel="noreferrer">
-            在 Google Books 查看
-          </a>
-        )}
+        <p className="book-card__authors">
+          {book.authors.join("、") || "作者不詳"}
+        </p>
+        <div className="book-card__source">
+          {book.infoLink ? (
+            <a href={book.infoLink} target="_blank" rel="noreferrer">
+              在 Google Books 查看
+            </a>
+          ) : book.id.startsWith("manual-") ? (
+            <span className="book-card__tag">手動新增</span>
+          ) : null}
+        </div>
         <div className="book-card__actions">
           <select
             value={status ?? ""}
@@ -72,58 +86,65 @@ export default function BookCard({ book, status, onChangeStatus, onRemove, onCha
             </button>
           )}
         </div>
-        {onChangeCover && (
-          <CoverUpload hasCover={coverSources(book).length > 0} onChange={onChangeCover} />
-        )}
-        {(intro || infoRows.length > 0) && (
-          <>
-            <button
-              type="button"
-              className="book-info-btn"
-              onClick={() => dialogRef.current?.showModal()}
-            >
-              書籍資訊
-            </button>
-            <dialog
-              ref={dialogRef}
-              className="book-dialog"
-              aria-label={`${book.title} 書籍資訊`}
-              onClick={(e) => {
-                if (e.target === e.currentTarget) e.currentTarget.close();
-              }}
-            >
-              <header className="book-dialog__head">
-                <h3>{book.title}</h3>
-                <button
-                  type="button"
-                  aria-label="關閉"
-                  onClick={() => dialogRef.current?.close()}
-                >
-                  ✕
-                </button>
-              </header>
-              <div className="book-dialog__body">
-                {intro && (
-                  <section className="book-info__intro">
-                    <h4>書籍介紹</h4>
-                    <p>{intro}</p>
-                    {book.infoLink && <small>介紹資料來源：Google Books</small>}
-                  </section>
-                )}
-                {infoRows.length > 0 && (
-                  <dl>
-                    {infoRows.map(([label, value]) => (
-                      <Fragment key={label}>
-                        <dt>{label}</dt>
-                        <dd>{value}</dd>
-                      </Fragment>
-                    ))}
-                  </dl>
-                )}
-              </div>
-            </dialog>
-          </>
-        )}
+        <div className="book-card__links">
+          {onChangeCover && (
+            <CoverUpload
+              hasCover={coverSources(book).length > 0}
+              onChange={onChangeCover}
+            />
+          )}
+          {(intro || infoRows.length > 0) && (
+            <>
+              <button
+                type="button"
+                className="book-info-btn"
+                onClick={() => dialogRef.current?.showModal()}
+              >
+                書籍資訊
+              </button>
+              <dialog
+                ref={dialogRef}
+                className="book-dialog"
+                aria-label={`${book.title} 書籍資訊`}
+                onClick={(e) => {
+                  if (e.target === e.currentTarget) e.currentTarget.close();
+                }}
+              >
+                <header className="book-dialog__head">
+                  <h3>{book.title}</h3>
+                  <button
+                    type="button"
+                    aria-label="關閉"
+                    onClick={() => dialogRef.current?.close()}
+                  >
+                    ✕
+                  </button>
+                </header>
+                <div className="book-dialog__body">
+                  {intro && (
+                    <section className="book-info__intro">
+                      <h4>書籍介紹</h4>
+                      <p>{intro}</p>
+                      {book.infoLink && (
+                        <small>介紹資料來源：Google Books</small>
+                      )}
+                    </section>
+                  )}
+                  {infoRows.length > 0 && (
+                    <dl>
+                      {infoRows.map(([label, value]) => (
+                        <Fragment key={label}>
+                          <dt>{label}</dt>
+                          <dd>{value}</dd>
+                        </Fragment>
+                      ))}
+                    </dl>
+                  )}
+                </div>
+              </dialog>
+            </>
+          )}
+        </div>
         {children && <div className="book-card__extra">{children}</div>}
       </div>
     </li>

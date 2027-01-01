@@ -2,10 +2,32 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { LibraryBook } from "../types/book";
 import { supabase } from "../lib/supabase";
 import { sanitizeBooks } from "../utils/backup";
+import { makeBaseline, mergeWithRemote, type Baseline } from "../utils/sync";
 
 export type SyncStatus = "off" | "syncing" | "synced" | "error";
 
 const SYNC_USER_KEY = "reading-log:sync-user";
+const BASELINE_KEY = "reading-log:sync-baseline";
+
+/** 記下「上次同步成功時」的狀態，App 被關掉再打開時，才知道哪些修改還沒上傳。 */
+function saveBaseline(uid: string, synced: Map<string, string>) {
+  try {
+    localStorage.setItem(BASELINE_KEY, JSON.stringify({ uid, books: makeBaseline(synced) }));
+  } catch {
+    // 存不進去就算了，下次開啟時以雲端為準
+  }
+}
+
+function loadBaseline(uid: string): Baseline | null {
+  try {
+    const raw = localStorage.getItem(BASELINE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { uid?: string; books?: Baseline };
+    return parsed.uid === uid && parsed.books ? parsed.books : null;
+  } catch {
+    return null;
+  }
+}
 
 interface Options {
   userId?: string;
@@ -18,7 +40,7 @@ const serialize = (b: LibraryBook) => JSON.stringify(b);
 /**
  * 本機優先的雲端同步：
  * - 登入後先拉雲端資料。這個帳號第一次在這台裝置登入時，雲端與本機合併（同一本以雲端為準）；
- *   之後以雲端為準。
+ *   之後以雲端為準，但本機還沒上傳的新增、修改、移除會保留（例如移除後馬上關掉 App）。
  * - 書單變動時，和上次同步的內容比對，只上傳有差異的書、刪除被移除的書。
  * - 回到分頁時重新拉取，讓另一台裝置的修改出現。
  */
@@ -53,14 +75,13 @@ export function useCloudSync({ userId, library, replaceLibrary }: Options) {
         next = remote;
       }
 
-      // 之後的拉取：本機還有尚未上傳的修改時，先不要覆蓋
-      if (!firstLoad && !isFirstOnDevice) {
-        const pending = local.some((b) => synced.current.get(b.id) !== serialize(b)) ||
-          [...synced.current.keys()].some((id) => !local.some((b) => b.id === id));
-        if (pending) return;
+      if (!isFirstOnDevice) {
+        const baseline = firstLoad ? loadBaseline(uid) : makeBaseline(synced.current);
+        if (baseline) next = mergeWithRemote(remote, local, baseline);
       }
 
       synced.current = new Map(remote.map((b) => [b.id, serialize(b)]));
+      saveBaseline(uid, synced.current);
       localStorage.setItem(SYNC_USER_KEY, uid);
       if (JSON.stringify(next) !== JSON.stringify(local)) replaceLibrary(next);
       ready.current = true;
@@ -110,6 +131,7 @@ export function useCloudSync({ userId, library, replaceLibrary }: Options) {
         if (error) return setStatus("error");
         deletes.forEach((id) => synced.current.delete(id));
       }
+      saveBaseline(userId, synced.current);
       setStatus("synced");
     })();
   }, [library, userId, tick]);

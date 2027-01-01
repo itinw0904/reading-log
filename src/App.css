@@ -141,6 +141,31 @@
   font-size: 14px;
 }
 
+/* 作者最多兩行，卡片之間才排得整齊 */
+.book-card__authors {
+  min-height: 2.8em;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+/* 「在 Google Books 查看」或「手動新增」佔同一格，沒有時也保留高度 */
+.book-card__source {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  margin-top: 2px;
+}
+
+.book-card__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 10px;
+}
+
 .book-card a {
   font-size: 13px;
 }
@@ -153,7 +178,7 @@
 }
 
 /* 行內元素在直向排列裡不要撐滿整排 */
-.book-card__body > :is(.book-card__tag, a, .book-info-btn, .cover-upload) {
+.book-card__body > :is(.book-card__tag, a) {
   align-self: flex-start;
 }
 
@@ -165,7 +190,6 @@
 
 .book-card__tag {
   display: inline-block;
-  margin-bottom: 4px;
   padding: 1px 10px;
   font-size: 12px;
   color: var(--indigo);
@@ -175,9 +199,17 @@
 
 .book-card__actions {
   display: flex;
-  flex-wrap: wrap;
   gap: 8px;
   margin-top: 8px;
+}
+
+.book-card__actions select {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.book-card__actions button {
+  flex: none;
 }
 
 .book-card__actions select,
@@ -363,7 +395,6 @@
 
 /* ---------- 書籍資訊 ---------- */
 .book-info-btn {
-  margin-top: 8px;
   padding: 0;
   border: none;
   background: none;
@@ -474,7 +505,6 @@
 
 .cover-upload {
   display: block;
-  margin-top: 8px;
   font-size: 13px;
   color: var(--indigo);
   text-decoration: underline;
@@ -483,6 +513,7 @@
 
 .cover-upload__error {
   display: block;
+  flex-basis: 100%;
   color: #b3261e;
 }
 
