@@ -1082,16 +1082,20 @@
   font: inherit;
   font-size: 14px;
   color: var(--ink);
-  background: transparent;
-  border: 1.5px solid var(--frame);
-  border-radius: 999px;
+  background: linear-gradient(#d6fb61, #d6fb61) no-repeat left 16px bottom 11px / 0 6px;
+  border: none;
+  border-radius: 0;
   cursor: pointer;
+  transition: background-size 0.2s ease;
 }
 
 .share__form button:hover:not(:disabled),
 .share__link button:hover,
-.share__bulk button:hover:not(:disabled) {
-  background: rgba(214, 251, 97, 0.35);
+.share__bulk button:hover:not(:disabled),
+.share__form button:focus-visible,
+.share__link button:focus-visible,
+.share__bulk button:focus-visible {
+  background-size: calc(100% - 32px) 6px;
 }
 
 .share__form button:disabled,

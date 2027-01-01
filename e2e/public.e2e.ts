@@ -13,6 +13,15 @@ const BOOKS = [
 ];
 
 test.describe("瀏覽模式", () => {
+  test("讀者畫面的分頁小圖示是禮物書，我的書櫃維持原本的圖示", async ({ page }) => {
+    await mockNetwork(page);
+    await mockPublicLibrary(page, BOOKS);
+    await page.goto("/");
+    await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /favicon-48\.png/);
+    await page.goto("/?view=yiting");
+    await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /favicon-gift-48\.png/);
+  });
+
   test("網址帶代號時只顯示公開的書，沒有任何編輯功能", async ({ page }) => {
     await mockNetwork(page);
     await mockPublicLibrary(page, BOOKS);

@@ -45,11 +45,16 @@ export default function PublicView({ slug }: { slug: string }) {
     const meta = document.querySelector<HTMLMetaElement>('meta[name="apple-mobile-web-app-title"]');
     const oldTitle = document.title;
     const oldMeta = meta?.content;
+    // 分頁小圖示：讀者畫面用禮物書，我的書櫃維持原本的兩本書
+    const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    const oldIcon = icon?.href;
     document.title = name;
     if (meta) meta.content = name;
+    if (icon) icon.href = "/icons/favicon-gift-48.png?v=3";
     return () => {
       document.title = oldTitle;
       if (meta && oldMeta !== undefined) meta.content = oldMeta;
+      if (icon && oldIcon !== undefined) icon.href = oldIcon;
     };
   }, [slug]);
 
