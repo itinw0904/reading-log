@@ -93,7 +93,8 @@
   list-style: none;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, 180px);
+  justify-content: center;
   gap: 16px;
   align-items: stretch;
 }
@@ -1243,6 +1244,7 @@
   .page--center .library-tools select {
     grid-column: 3;
     justify-self: end;
+    width: 150px; /* 和右側類別選單同寬、靠右對齊 */
   }
 }
 
@@ -1427,20 +1429,23 @@
   }
 }
 
-/* ---------- 依類別分組：左邊類別 h2，右邊類別選單（電腦版） ---------- */
+/* ---------- 依類別分組：類別 h2（螢光綠底線）＋電腦版右側類別選單 ---------- */
 .cat-group {
   scroll-margin-top: 84px;
-  margin-bottom: 20px;
-}
-
-.cat-group .book-list {
-  margin-top: 8px;
+  margin-bottom: 28px;
 }
 
 .page .cat-group__title {
-  margin: 16px 0 4px;
+  margin: 20px 0 12px;
   font-size: 20px;
-  text-align: left;
+  text-align: center;
+}
+
+.cat-group__title span {
+  text-decoration: underline;
+  text-decoration-color: #d6fb61; /* 螢光筆底線 */
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
 }
 
 .cat-menu {
@@ -1448,43 +1453,41 @@
 }
 
 @media (min-width: 1024px) {
+  /* 左邊標題欄和右邊選單欄一樣寬，中間的書就會剛好在頁面正中央 */
   .cat-layout {
-    display: flex;
-    align-items: flex-start;
-    gap: 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 150px;
+    column-gap: 20px;
   }
 
   .cat-groups {
-    flex: 1;
     min-width: 0;
+    padding-left: 170px;
   }
 
   .cat-group {
     display: grid;
-    grid-template-columns: 120px minmax(0, 1fr);
+    grid-template-columns: 150px minmax(0, 1fr);
     column-gap: 20px;
     align-items: start;
+    margin-left: -170px;
   }
 
   .page .cat-group__title {
     position: sticky;
     top: 84px;
     margin: 0;
-    padding-top: 8px;
-  }
-
-  .cat-group .book-list {
-    margin-top: 0;
+    padding-top: 10px;
   }
 
   .cat-menu {
     display: block;
     position: sticky;
     top: 84px;
-    flex: 0 0 140px;
+    align-self: start;
     padding: 10px;
     background: var(--card);
-    border: 1px solid var(--line);
+    border: 2px solid #d6fb61;
     border-radius: 14px;
   }
 
@@ -1506,15 +1509,46 @@
     text-align: left;
     background: none;
     border: none;
-    border-radius: 8px;
     cursor: pointer;
   }
 
-  .cat-menu button:hover {
-    background: #eef3d0;
+  .cat-menu button:hover .cat-menu__label,
+  .cat-menu button:focus-visible .cat-menu__label {
+    text-decoration: underline;
+    text-decoration-color: #d6fb61;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 3px;
   }
 
-  .cat-menu button span {
+  .cat-menu button span:last-child {
     color: var(--soft);
+  }
+}
+
+/* 封面外圍的柔和陰影（像書封浮起來），提示「可以點開放大」 */
+.book-card .cover-zoom__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 170px;
+  background: none;
+}
+.book-card .cover-zoom__btn img {
+  width: auto;
+  height: auto;
+  max-width: 88%;
+  max-height: 92%;
+  background: none;
+  border-radius: 2px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25), 0 1px 3px rgba(0, 0, 0, 0.14);
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+.book-card .cover-zoom__btn:hover img {
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3), 0 2px 4px rgba(0, 0, 0, 0.16);
+  transform: translateY(-2px);
+}
+@media (max-width: 480px) {
+  .book-card .cover-zoom__btn {
+    height: 150px;
   }
 }

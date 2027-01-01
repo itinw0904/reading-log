@@ -28,7 +28,7 @@ export default function CategoryGroups({ books, renderBook }: Props) {
         {groups.map((g, i) => (
           <section key={g.label} id={`cat-${i}`} className="cat-group" aria-labelledby={`cat-${i}-title`}>
             <h2 id={`cat-${i}-title`} className="cat-group__title">
-              {g.label}
+              <span>{g.label}</span>
             </h2>
             <ul className="book-list">{g.books.map(renderBook)}</ul>
           </section>
@@ -40,7 +40,7 @@ export default function CategoryGroups({ books, renderBook }: Props) {
             {groups.map((g, i) => (
               <li key={g.label}>
                 <button type="button" onClick={() => jump(i)}>
-                  {g.label}
+                  <span className="cat-menu__label">{g.label}</span>
                   <span>{g.books.length}</span>
                 </button>
               </li>

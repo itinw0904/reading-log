@@ -17,7 +17,11 @@ export function useLibrary() {
   const [library, setLibrary] = useState<LibraryBook[]>(loadLibrary);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(library));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(library));
+    } catch {
+      // 瀏覽器儲存空間滿了：這次先不存，避免整個畫面壞掉（登入同步的話資料仍會傳到雲端）
+    }
   }, [library]);
 
   const setStatus = useCallback((book: BookSummary, status: ReadingStatus) => {

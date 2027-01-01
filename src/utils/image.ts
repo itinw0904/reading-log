@@ -24,7 +24,7 @@ async function toBitmap(file: File): Promise<ImageBitmap> {
 }
 
 /** 把使用者選的圖片縮小成 JPEG 的 data URL（長邊最多 maxSize），存進書櫃不會太占空間。 */
-export async function imageToDataUrl(file: File, maxSize = 640): Promise<string> {
+export async function imageToDataUrl(file: File, maxSize = 1000): Promise<string> {
   if (!file.type.startsWith("image/") && !isHeicFile(file)) throw new Error("請選擇圖片檔");
   const bitmap = await toBitmap(file);
   try {
@@ -34,8 +34,9 @@ export async function imageToDataUrl(file: File, maxSize = 640): Promise<string>
     canvas.height = Math.round(bitmap.height * scale);
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("無法處理這張圖片");
+    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL("image/jpeg", 0.82);
+    return canvas.toDataURL("image/jpeg", 0.8);
   } finally {
     bitmap.close();
   }
