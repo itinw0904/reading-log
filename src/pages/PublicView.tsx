@@ -36,6 +36,20 @@ export default function PublicView({ slug }: { slug: string }) {
   const [picked, setPicked] = useState<Filter | null>(null);
   const [query, setQuery] = useState("");
 
+  // 分頁標題與「加入主畫面」的名稱：讀者看到的是「{代號}的書櫃」
+  useEffect(() => {
+    const name = `${slug}的書櫃`;
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="apple-mobile-web-app-title"]');
+    const oldTitle = document.title;
+    const oldMeta = meta?.content;
+    document.title = name;
+    if (meta) meta.content = name;
+    return () => {
+      document.title = oldTitle;
+      if (meta && oldMeta !== undefined) meta.content = oldMeta;
+    };
+  }, [slug]);
+
   useEffect(() => {
     let cancelled = false;
     fetchPublicLibrary(slug)

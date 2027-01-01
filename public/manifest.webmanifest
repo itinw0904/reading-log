@@ -1,6 +1,6 @@
 {
-  "name": "讀書紀錄",
-  "short_name": "讀書紀錄",
+  "name": "我的書櫃",
+  "short_name": "我的書櫃",
   "description": "搜尋書籍、整理書單、寫下心得，並用圖表看看自己讀了什麼。",
   "lang": "zh-TW",
   "start_url": "/",

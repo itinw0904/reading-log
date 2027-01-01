@@ -19,6 +19,7 @@ test.describe("瀏覽模式", () => {
     await page.goto("/?view=yiting");
 
     await expect(page.getByRole("heading", { name: /yiting 的書櫃/ })).toBeVisible();
+    await expect(page).toHaveTitle("yiting的書櫃");
     // 預設只看「已讀」
     await expect(page.getByRole("listitem")).toHaveCount(1);
     await expect(page.getByRole("button", { name: "已讀", exact: true })).toHaveClass(/active/);

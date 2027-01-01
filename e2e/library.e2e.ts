@@ -65,6 +65,18 @@ test.describe("搜尋與加入書櫃", () => {
     await expect(page.getByRole("button", { name: "掃條碼" })).toBeVisible();
   });
 
+  test("電腦版：三個導覽按鈕置中", async ({ page }) => {
+    await mockNetwork(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+    const btns = page.locator(".nav > button");
+    const first = await btns.first().boundingBox();
+    const last = await btns.last().boundingBox();
+    expect(first && last).toBeTruthy();
+    const center = (first!.x + last!.x + last!.width) / 2;
+    expect(Math.abs(center - 640)).toBeLessThan(4);
+  });
+
   test("手機版：標題與搜尋框置中，「掃條碼」和「手動新增」文字並排在搜尋框下方", async ({ page }) => {
     await mockNetwork(page);
     await page.setViewportSize({ width: 390, height: 800 });

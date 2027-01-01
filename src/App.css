@@ -1415,3 +1415,14 @@
   background: none;
   color: var(--ink);
 }
+
+/* 電腦版：三個導覽按鈕置中，帳號區塊固定在最右邊 */
+@media (min-width: 1024px) {
+  .nav .account {
+    position: absolute;
+    top: 50%;
+    right: max(16px, calc((100% - 960px) / 2));
+    margin-left: 0;
+    transform: translateY(-50%);
+  }
+}
