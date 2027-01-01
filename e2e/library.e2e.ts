@@ -261,6 +261,20 @@ test.describe("我的書單", () => {
     await expect(titles).toHaveText(["第二本", "第一本"]);
   });
 
+  test("封面可以上傳 HEIC 照片（會轉成 JPEG 存起來）", async ({ page }) => {
+    await seedLibrary(page, [{ id: "b1", title: "測試書" }]);
+    await page.getByRole("button", { name: /我的書單/ }).click();
+
+    const card = page.getByRole("listitem").filter({ hasText: "測試書" });
+    await card.locator(".cover-upload input").setInputFiles("e2e/fixtures/cover.heic");
+
+    await expect(card.locator("img").first()).toHaveAttribute("src", /^data:image\/jpeg/, {
+      timeout: 20_000,
+    });
+    await expect(card.getByText("更換封面")).toBeVisible();
+    await expect(card.getByRole("alert")).toHaveCount(0);
+  });
+
   test("往下捲之後出現「回到頂端」，按下會回到最上面", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 700 });
     await seedLibrary(

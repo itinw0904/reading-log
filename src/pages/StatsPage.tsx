@@ -18,8 +18,8 @@ import { booksRow, openBookYellow } from "../assets/illustrations";
 import { categoryShare, doneYears, monthlyDone } from "../utils/stats";
 import type { LibraryBook } from "../types/book";
 
-// 螢光綠色票系列：從 #D6FB61 漸層到深綠，相鄰的扇形用明度拉開
-const COLORS = ["#d6fb61", "#a8d630", "#78ae1c", "#4d8a1a", "#2f6318", "#1b3d12"];
+// 圓餅圖色票：前四個是指定的色票，後兩個是相鄰色的中間色
+const COLORS = ["#ddeb9d", "#a0c878", "#27667b", "#143d60", "#bed98a", "#64977a"];
 const OUTLINE = "#57595b";
 
 interface Props {
@@ -68,7 +68,7 @@ export default function StatsPage({ library }: Props) {
               <XAxis dataKey="month" tickFormatter={(m: string) => `${Number(m.slice(5))}月`} />
               <YAxis allowDecimals={false} />
               <Tooltip />
-              <Bar dataKey="count" name="本數" fill="#d6fb61" stroke={OUTLINE} strokeWidth={1.5} />
+              <Bar dataKey="count" name="本數" fill="#d6fb61" />
             </BarChart>
           </ResponsiveContainer>
         </div>

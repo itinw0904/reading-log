@@ -16,7 +16,7 @@ export default function ReviewReader({ book }: { book: LibraryBook }) {
     <>
       <button
         type="button"
-        className="review__toggle review__toggle--hl"
+        className="review__read"
         onClick={() => {
           setTab(book.note ? "note" : "highlights");
           ref.current?.showModal();

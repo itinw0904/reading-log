@@ -268,14 +268,6 @@
   text-decoration: underline;
 }
 
-/* 「看心得」「寫心得」：螢光黃綠的粗底線；文字維持深色，才看得清楚 */
-.review__toggle--hl {
-  color: var(--ink);
-  text-decoration-color: #d6fb61;
-  text-decoration-thickness: 3px;
-  text-underline-offset: 3px;
-}
-
 /* 心得編輯視窗：靠上方顯示，手機跳出鍵盤時按鈕不會被擋住 */
 .review-dialog {
   width: min(92vw, 440px);
@@ -1012,11 +1004,12 @@
 
 /* ---------- 瀏覽模式、分享設定 ---------- */
 .book-card__status {
-  padding: 4px 12px;
   font-size: 14px;
   color: var(--ink);
-  background: #d6fb61;
-  border-radius: 999px;
+  text-decoration: underline;
+  text-decoration-color: #d6fb61; /* 螢光筆底線 */
+  text-decoration-thickness: 3px;
+  text-underline-offset: 3px;
 }
 
 .public-date {
@@ -1186,8 +1179,21 @@
   margin-top: 6px;
 }
 
-.book-card__below-authors .review__toggle {
+/* 「看心得」是螢光綠按鈕 */
+.review__read {
+  padding: 5px 16px;
+  font: inherit;
+  font-size: 14px;
   line-height: 1.4;
+  color: var(--ink);
+  background: #d6fb61;
+  border: 1.5px solid #d6fb61;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.review__read:hover {
+  filter: brightness(0.95);
 }
 
 /* 讀者畫面（唯讀）：作者以下的區塊置中 */
@@ -1197,4 +1203,46 @@
 .book-card--readonly .book-card__extra {
   justify-content: center;
   text-align: center;
+}
+
+/* ---------- 卡片：標題、作者以外的內容置中；排序欄靠右對齊卡片 ---------- */
+.book-card__below-authors,
+.book-card__actions,
+.book-card__links,
+.book-card__extra {
+  justify-content: center;
+  text-align: center;
+}
+
+.book-card__extra {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.book-card__extra .finished-date {
+  width: 100%;
+  justify-items: center;
+}
+
+.book-card__extra .review__buttons {
+  justify-content: center;
+}
+
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .page--center .library-tools {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 560px) 1fr;
+    align-items: center;
+    max-width: none;
+  }
+
+  .page--center .library-tools input[type="search"] {
+    grid-column: 2;
+  }
+
+  .page--center .library-tools select {
+    grid-column: 3;
+    justify-self: end;
+  }
 }

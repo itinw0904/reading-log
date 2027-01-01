@@ -7,7 +7,7 @@ interface Props {
   onChange: (dataUrl: string) => void;
 }
 
-/** 拍照或從相簿選一張圖當封面；沒拍好可以再選一次，新的會取代舊的。 */
+/** 拍照或從相簿選一張圖（含 iPhone 的 HEIC）當封面；沒拍好可以再選一次，新的會取代舊的。 */
 export default function CoverUpload({ hasCover, onChange }: Props) {
   const [error, setError] = useState<string | null>(null);
 
@@ -27,7 +27,7 @@ export default function CoverUpload({ hasCover, onChange }: Props) {
     <>
       <label className="cover-upload">
         {hasCover ? "更換封面" : "上傳封面"}
-        <input type="file" accept="image/*" onChange={onFile} hidden />
+        <input type="file" accept="image/*,.heic,.heif" onChange={onFile} hidden />
       </label>
       {error && (
         <small role="alert" className="cover-upload__error">
