@@ -24,6 +24,8 @@ interface Props {
   onChangeStatus?: (status: ReadingStatus) => void;
   onRemove?: () => void;
   onChangeCover?: (dataUrl: string) => void;
+  /** 顯示在書名正下方（例如「看心得」）。 */
+  belowTitle?: ReactNode;
   children?: ReactNode;
 }
 
@@ -33,6 +35,7 @@ export default function BookCard({
   onChangeStatus,
   onRemove,
   onChangeCover,
+  belowTitle,
   children,
 }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -55,6 +58,7 @@ export default function BookCard({
       )}
       <div className="book-card__body">
         <h3 title={book.title}>{book.title}</h3>
+        {belowTitle && <div className="book-card__below-title">{belowTitle}</div>}
         <p className="book-card__authors">
           {book.authors.join("、") || "作者不詳"}
         </p>

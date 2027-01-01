@@ -6,6 +6,7 @@ import EmptyState from "../components/EmptyState";
 import PageTitle from "../components/PageTitle";
 import UndoToast from "../components/UndoToast";
 import ReviewEditor from "../components/ReviewEditor";
+import ReviewReader from "../components/ReviewReader";
 import ShareToggle from "../components/ShareToggle";
 import SharePanel from "../components/SharePanel";
 import { openBookYellow, twoBooks } from "../assets/illustrations";
@@ -155,6 +156,7 @@ export default function LibraryPage({
             onChangeStatus={(status) => onChangeStatus(book, status)}
             onRemove={() => handleRemove(book)}
             onChangeCover={(dataUrl) => onChangeCover(book.id, dataUrl)}
+            belowTitle={<ReviewReader book={book} />}
           >
             {book.status === "done" && (
               <FinishedDate

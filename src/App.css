@@ -32,7 +32,7 @@
 .page input[type="search"] {
   max-width: 560px;
   border-radius: 999px;
-  border-color: var(--frame);
+  border-color: #b9bbbd; /* 搜尋框的淺灰線框 */
 }
 
 .page input:focus,
@@ -62,9 +62,9 @@
   font: inherit;
   font-size: 14px;
   font-weight: 500;
-  color: var(--btn-deep);
+  color: var(--ink);
   background: transparent;
-  border: 1.5px solid var(--btn);
+  border: 2px solid #d6fb61;
   border-radius: 999px;
   cursor: pointer;
 }
@@ -1159,4 +1159,9 @@
   .scan-btn {
     display: none;
   }
+}
+
+/* 「看心得」放在書名正下方 */
+.book-card__below-title {
+  margin-top: 2px;
 }

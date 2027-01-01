@@ -16,12 +16,15 @@ type Filter = ReadingStatus | "all";
 type Page = "library" | "stats";
 
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("zh-TW", {
-    timeZone: "Asia/Taipei",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+  // 例如 2026/12/03
+  return new Date(iso)
+    .toLocaleDateString("en-CA", {
+      timeZone: "Asia/Taipei",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    })
+    .replaceAll("-", "/");
 }
 
 /** 一般讀者看到的瀏覽模式：只有公開的書、心得與摘錄，沒有任何編輯功能。 */
@@ -112,17 +115,17 @@ export default function PublicView({ slug }: { slug: string }) {
               {books.length === 0 && <p>沒有符合條件的書。</p>}
               <ul className="book-list">
                 {books.map((book) => (
-                  <BookCard key={book.id} book={book} status={book.status}>
+                  <BookCard
+                    key={book.id}
+                    book={book}
+                    status={book.status}
+                    belowTitle={<ReviewReader book={book} />}
+                  >
                     {book.status === "done" && book.finishedAt && (
                       <p className="public-date">
                         完讀日期：{formatDate(book.finishedAt)}
                       </p>
                     )}
-                    <div className="review">
-                      <div className="review__buttons">
-                        <ReviewReader book={book} />
-                      </div>
-                    </div>
                   </BookCard>
                 ))}
               </ul>

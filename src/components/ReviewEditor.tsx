@@ -8,7 +8,6 @@ import {
   saveDraft,
 } from "../utils/draft";
 import type { DraftKind } from "../utils/draft";
-import ReviewReader from "./ReviewReader";
 import ReviewTabs from "./ReviewTabs";
 
 interface Review {
@@ -91,7 +90,6 @@ export default function ReviewEditor({ book, onSave }: Props) {
   return (
     <div className="review">
       <div className="review__buttons">
-        <ReviewReader book={book} />
         <button
           type="button"
           className="review__toggle"

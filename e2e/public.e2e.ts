@@ -37,7 +37,7 @@ test.describe("瀏覽模式", () => {
     await page.goto("/?view=yiting");
 
     const card = page.getByRole("listitem").filter({ hasText: "紅樓夢" });
-    await expect(card.getByText("完讀日期：2026年3月5日")).toBeVisible();
+    await expect(card.getByText("完讀日期：2026/03/05")).toBeVisible();
     await card.getByRole("button", { name: "看心得" }).click();
     const dialog = card.getByRole("dialog");
     await expect(dialog.locator(".review-dialog__full")).toHaveText("很好看的心得");
