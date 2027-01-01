@@ -52,7 +52,7 @@
   gap: 8px;
   padding: 12px max(16px, calc((100% - 960px) / 2));
   background: rgba(243, 247, 247, 0.92);
-  border-bottom: 2px solid var(--frame);
+  border-bottom: 2px solid #b9bbbd; /* 與搜尋框同一個淺灰 */
   backdrop-filter: blur(6px);
 }
 
@@ -857,8 +857,8 @@
   padding: 20px 16px;
   text-align: center;
   font-size: 13px;
-  color: #d3e2ea;
-  background: var(--indigo);
+  color: var(--ink); /* 螢光綠底配深色字 */
+  background: #d6fb61;
 }
 
 /* ---------- 響應式 ---------- */

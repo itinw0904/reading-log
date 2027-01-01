@@ -32,7 +32,8 @@ export default function PublicView({ slug }: { slug: string }) {
   const [library, setLibrary] = useState<LibraryBook[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState<Page>("library");
-  const [filter, setFilter] = useState<Filter>("all");
+  // null = 還沒自己選：預設看「已讀」，但如果一本已讀的都沒有就看全部
+  const [picked, setPicked] = useState<Filter | null>(null);
   const [query, setQuery] = useState("");
 
   useEffect(() => {
@@ -48,6 +49,9 @@ export default function PublicView({ slug }: { slug: string }) {
       cancelled = true;
     };
   }, [slug]);
+
+  const filter: Filter =
+    picked ?? (library?.some((b) => b.status === "done") ? "done" : "all");
 
   const books = library
     ? viewBooks(library, { status: filter, query, tag: null, sort: "added" })
@@ -97,7 +101,7 @@ export default function PublicView({ slug }: { slug: string }) {
                     key={f}
                     type="button"
                     className={f === filter ? "active" : ""}
-                    onClick={() => setFilter(f)}
+                    onClick={() => setPicked(f)}
                   >
                     {f === "all" ? "全部" : STATUS_LABELS[f]}
                   </button>

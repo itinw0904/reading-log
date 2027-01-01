@@ -19,6 +19,10 @@ test.describe("瀏覽模式", () => {
     await page.goto("/?view=yiting");
 
     await expect(page.getByRole("heading", { name: /yiting 的書單/ })).toBeVisible();
+    // 預設只看「已讀」
+    await expect(page.getByRole("listitem")).toHaveCount(1);
+    await expect(page.getByRole("button", { name: "已讀", exact: true })).toHaveClass(/active/);
+    await page.getByRole("button", { name: "全部", exact: true }).click();
     await expect(page.getByRole("listitem")).toHaveCount(3);
 
     // 沒有編輯、搜尋加書、登入等功能
@@ -47,7 +51,9 @@ test.describe("瀏覽模式", () => {
     await expect(dialog).toBeHidden();
 
     // 沒有心得的書不會出現「看心得」
+    await page.getByRole("button", { name: "全部", exact: true }).click();
     const other = page.getByRole("listitem").filter({ hasText: "三國演義" });
+    await expect(other).toBeVisible();
     await expect(other.getByRole("button", { name: "看心得" })).toHaveCount(0);
   });
 
@@ -56,6 +62,7 @@ test.describe("瀏覽模式", () => {
     await mockPublicLibrary(page, BOOKS);
     await page.goto("/?view=yiting");
 
+    await page.getByRole("button", { name: "全部", exact: true }).click();
     await page.getByLabel("搜尋書單").fill("羅貫中");
     await expect(page.getByRole("listitem")).toHaveCount(1);
     await expect(page.getByRole("listitem")).toContainText("三國演義");
@@ -73,6 +80,14 @@ test.describe("瀏覽模式", () => {
 
     await page.getByRole("button", { name: "統計" }).click();
     await expect(page.getByRole("heading", { name: "閱讀統計" })).toBeVisible();
+  });
+
+  test("一本已讀的都沒有時，預設顯示全部", async ({ page }) => {
+    await mockNetwork(page);
+    await mockPublicLibrary(page, [publicBook("w", "想讀的書", { status: "want" })]);
+    await page.goto("/?view=yiting");
+    await expect(page.getByRole("listitem").filter({ hasText: "想讀的書" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "全部", exact: true })).toHaveClass(/active/);
   });
 
   test("手動新增的書不顯示「手動新增」標籤", async ({ page }) => {

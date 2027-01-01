@@ -18,7 +18,9 @@ import { booksRow, openBookYellow } from "../assets/illustrations";
 import { categoryShare, doneYears, monthlyDone } from "../utils/stats";
 import type { LibraryBook } from "../types/book";
 
-const COLORS = ["#5f9664", "#2a5675", "#e2683c", "#75a679", "#3f7698", "#c8dce7"];
+// 螢光綠色票系列：從 #D6FB61 漸層到深綠，相鄰的扇形用明度拉開
+const COLORS = ["#d6fb61", "#a8d630", "#78ae1c", "#4d8a1a", "#2f6318", "#1b3d12"];
+const OUTLINE = "#57595b";
 
 interface Props {
   library: LibraryBook[];
@@ -66,7 +68,7 @@ export default function StatsPage({ library }: Props) {
               <XAxis dataKey="month" tickFormatter={(m: string) => `${Number(m.slice(5))}月`} />
               <YAxis allowDecimals={false} />
               <Tooltip />
-              <Bar dataKey="count" name="本數" fill="#5f9664" />
+              <Bar dataKey="count" name="本數" fill="#d6fb61" stroke={OUTLINE} strokeWidth={1.5} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -85,13 +87,19 @@ export default function StatsPage({ library }: Props) {
                 nameKey="name"
                 cy="42%"
                 outerRadius="70%"
+                stroke={OUTLINE}
+                strokeWidth={1.5}
               >
                 {categories.map((_, i) => (
                   <Cell key={i} fill={COLORS[i % COLORS.length]} />
                 ))}
               </Pie>
               <Tooltip />
-              <Legend />
+              <Legend
+                formatter={(value: string) => (
+                  <span style={{ color: "var(--ink)" }}>{value}</span>
+                )}
+              />
             </PieChart>
           </ResponsiveContainer>
         </div>
