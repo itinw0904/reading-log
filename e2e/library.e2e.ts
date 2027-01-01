@@ -64,6 +64,21 @@ test.describe("搜尋與加入書單", () => {
     await page.setViewportSize({ width: 390, height: 800 });
     await expect(page.getByRole("button", { name: "掃條碼" })).toBeVisible();
   });
+
+  test("手機版：標題與搜尋框置中，掃條碼按鈕在搜尋框下方", async ({ page }) => {
+    await mockNetwork(page);
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto("/");
+
+    const search = await page.getByLabel("搜尋書籍").boundingBox();
+    const scan = await page.getByRole("button", { name: "掃條碼" }).boundingBox();
+    const title = await page.getByRole("heading", { level: 1 }).boundingBox();
+    expect(search && scan && title).toBeTruthy();
+    expect(Math.abs(search!.x + search!.width / 2 - 195)).toBeLessThan(4);
+    expect(Math.abs(title!.x + title!.width / 2 - 195)).toBeLessThan(40);
+    expect(scan!.y).toBeGreaterThanOrEqual(search!.y + search!.height);
+    expect(Math.abs(scan!.x + scan!.width / 2 - 195)).toBeLessThan(4);
+  });
 });
 
 test.describe("我的書單", () => {

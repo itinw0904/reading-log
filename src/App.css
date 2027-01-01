@@ -1324,3 +1324,30 @@
 .book-card .cover-zoom__img {
   min-width: min(260px, 80vw);
 }
+
+/* ---------- 手機／平板：搜尋頁標題與搜尋框置中，掃條碼按鈕放在搜尋框下方 ---------- */
+.page--search .page-title {
+  justify-content: center;
+}
+
+.page--search .search-row {
+  flex-direction: column;
+  align-items: stretch;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.page--search .scan-btn {
+  align-self: center;
+}
+
+.page--search .manual-toggle {
+  display: block;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.page--search .manual-form {
+  margin-right: auto;
+  margin-left: auto;
+}
