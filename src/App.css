@@ -1087,11 +1087,17 @@
   padding: 0 16px;
   font: inherit;
   font-size: 14px;
-  color: var(--btn-deep);
-  background: var(--card);
-  border: 1.5px solid var(--btn);
+  color: var(--ink);
+  background: #d6fb61;
+  border: 1.5px solid #d6fb61;
   border-radius: 999px;
   cursor: pointer;
+}
+
+.share__form button:hover:not(:disabled),
+.share__link button:hover,
+.share__bulk button:hover:not(:disabled) {
+  filter: brightness(0.95);
 }
 
 .share__form button:disabled,
