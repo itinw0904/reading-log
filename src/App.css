@@ -255,7 +255,7 @@
   box-sizing: border-box;
 }
 
-/* 跟「更換封面」一樣的低調文字連結，但高度留夠，手指好按 */
+/* 低調的文字連結，高度留夠，手指好按 */
 .review__toggle {
   min-height: 36px;
   padding: 0;
@@ -265,6 +265,14 @@
   border: none;
   border-radius: 0;
   text-decoration: underline;
+}
+
+/* 「看心得」「寫心得」：螢光黃綠的粗底線；文字維持深色，才看得清楚 */
+.review__toggle--hl {
+  color: var(--ink);
+  text-decoration-color: #d6fb61;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 3px;
 }
 
 /* 心得編輯視窗：靠上方顯示，手機跳出鍵盤時按鈕不會被擋住 */

@@ -1,6 +1,11 @@
 import { useRef, useState } from "react";
 import type { LibraryBook } from "../types/book";
-import { clearDraft, hasUnsavedDraft, loadDraft, saveDraft } from "../utils/draft";
+import {
+  clearDraft,
+  hasUnsavedDraft,
+  loadDraft,
+  saveDraft,
+} from "../utils/draft";
 
 interface Props {
   book: LibraryBook;
@@ -17,7 +22,9 @@ export default function ReviewEditor({ book, onSave }: Props) {
   const [draft, setDraft] = useState("");
   const [restored, setRestored] = useState(false);
   const readRef = useRef<HTMLDialogElement>(null);
-  const [pending, setPending] = useState(() => hasUnsavedDraft(loadDraft(book.id), book.note));
+  const [pending, setPending] = useState(() =>
+    hasUnsavedDraft(loadDraft(book.id), book.note),
+  );
 
   function open() {
     const saved = loadDraft(book.id);
@@ -54,17 +61,29 @@ export default function ReviewEditor({ book, onSave }: Props) {
     <div className="review">
       <div className="review__buttons">
         {book.note && (
-          <button type="button" className="review__toggle" onClick={() => readRef.current?.showModal()}>
+          <button
+            type="button"
+            className="review__toggle review__toggle--hl"
+            onClick={() => readRef.current?.showModal()}
+          >
             看心得
           </button>
         )}
-        <button type="button" className="review__toggle" onClick={open}>
+        <button
+          type="button"
+          className={`review__toggle${!book.note || pending ? " review__toggle--hl" : ""}`}
+          onClick={open}
+        >
           {pending ? "繼續寫心得（有草稿）" : book.note ? "編輯心得" : "寫心得"}
         </button>
       </div>
 
       {book.note && (
-        <dialog ref={readRef} className="review-dialog" aria-label={`${book.title} 的完整心得`}>
+        <dialog
+          ref={readRef}
+          className="review-dialog"
+          aria-label={`${book.title} 的完整心得`}
+        >
           <div className="review-dialog__form">
             <h3>{book.title}</h3>
             <div className="review-dialog__full">{book.note}</div>
@@ -77,7 +96,11 @@ export default function ReviewEditor({ book, onSave }: Props) {
         </dialog>
       )}
 
-      <dialog ref={dialogRef} className="review-dialog" aria-label={`${book.title} 的心得`}>
+      <dialog
+        ref={dialogRef}
+        className="review-dialog"
+        aria-label={`${book.title} 的心得`}
+      >
         <form
           className="review-dialog__form"
           onSubmit={(e) => {
@@ -86,7 +109,9 @@ export default function ReviewEditor({ book, onSave }: Props) {
           }}
         >
           <h3>{book.title}</h3>
-          {restored && <p className="review-dialog__hint">已還原上次沒存的草稿</p>}
+          {restored && (
+            <p className="review-dialog__hint">已還原上次沒存的草稿</p>
+          )}
           <textarea
             value={draft}
             onChange={(e) => change(e.target.value)}
