@@ -84,3 +84,14 @@ describe("backupFileName", () => {
     expect(backupFileName(new Date(2026, 0, 5))).toBe("reading-log-2026-01-05.json");
   });
 });
+
+describe("categoryRank", () => {
+  it("備份與雲端資料會保留類別順序（categoryRank）", () => {
+    const books = sanitizeBooks([
+      { id: "1", title: "書", addedAt: "2026-01-01", status: "want", categoryRank: 2 },
+      { id: "2", title: "書二", addedAt: "2026-01-01", status: "want", categoryRank: "x" },
+    ]);
+    expect(books[0].categoryRank).toBe(2);
+    expect(books[1].categoryRank).toBeUndefined();
+  });
+});

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addTag, allTags, groupByCategory, insertAt, normalizeTag, usedCategories, viewBooks } from "./library";
+import { addTag, allTags, applyCategoryOrder, categoryOrder, groupByCategory, insertAt, normalizeTag, usedCategories, viewBooks } from "./library";
 import type { LibraryView } from "./library";
 import { makeBook } from "./testHelpers";
 
@@ -129,5 +129,27 @@ describe("依類別分組", () => {
       makeBook({ id: "4" }),
     ];
     expect(usedCategories(books)).toEqual(["歷史", "小說"]);
+  });
+});
+
+describe("類別順序", () => {
+  const books = [
+    makeBook({ id: "h", title: "歷史書", categories: ["History"] }),
+    makeBook({ id: "f", title: "小說書", categories: ["Fiction"] }),
+    makeBook({ id: "c", title: "自訂書", categories: ["我的最愛"] }),
+    makeBook({ id: "n", title: "無分類" }),
+  ];
+
+  it("applyCategoryOrder 依順序設定 categoryRank，groupByCategory 就照這個順序，未分類仍在最後", () => {
+    const ordered = applyCategoryOrder(books, ["我的最愛", "歷史", "小說"]);
+    expect(groupByCategory(ordered).map((g) => g.label)).toEqual(["我的最愛", "歷史", "小說", "未分類"]);
+    expect(categoryOrder(ordered)).toEqual(["我的最愛", "歷史", "小說"]);
+  });
+
+  it("沒排過的類別排在排過的後面；順序沒變的書維持同一個物件", () => {
+    const ordered = applyCategoryOrder(books, ["歷史", "小說"]);
+    expect(groupByCategory(ordered).map((g) => g.label)).toEqual(["歷史", "小說", "我的最愛", "未分類"]);
+    const again = applyCategoryOrder(ordered, ["歷史", "小說"]);
+    expect(again[0]).toBe(ordered[0]);
   });
 });

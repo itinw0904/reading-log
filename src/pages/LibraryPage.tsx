@@ -12,7 +12,7 @@ import SharePanel from "../components/SharePanel";
 import { openBookYellow, twoBooks } from "../assets/illustrations";
 import { downloadBackup, parseBackup } from "../utils/backup";
 import CategoryGroups from "../components/CategoryGroups";
-import { SORT_LABELS, usedCategories, viewBooks } from "../utils/library";
+import { SORT_LABELS, categoryOrder, usedCategories, viewBooks } from "../utils/library";
 import type { SortKey } from "../utils/library";
 import { STATUS_LABELS } from "../types/book";
 import type { BookSummary, LibraryBook, ReadingStatus } from "../types/book";
@@ -28,6 +28,7 @@ interface Props {
   onUpdateFinishedAt: (id: string, finishedAt: string) => void;
   onChangeCover: (id: string, dataUrl: string) => void;
   onEditInfo: (id: string, info: { title: string; authors: string[]; categories?: string[] }) => void;
+  onSetCategoryOrder: (labels: string[]) => void;
   onImport: (books: LibraryBook[]) => void;
   /** 登入後才有：設定公開的書與專屬網址 */
   userId?: string;
@@ -44,6 +45,7 @@ export default function LibraryPage({
   onUpdateFinishedAt,
   onChangeCover,
   onEditInfo,
+  onSetCategoryOrder,
   onImport,
   userId,
   onSetPublic,
@@ -155,6 +157,7 @@ export default function LibraryPage({
 
       <CategoryGroups
         books={books}
+        reorder={{ labels: categoryOrder(library), onSave: onSetCategoryOrder }}
         renderBook={(book) => (
           <BookCard
             key={book.id}

@@ -405,6 +405,49 @@ test.describe("我的書櫃", () => {
     await expect(page.getByRole("heading", { name: "科幻／奇幻", level: 2 })).toBeVisible();
   });
 
+  test("主人可以調整類別順序（上下箭頭與拖曳），重新整理後仍保留", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await seedLibrary(page, [
+      { id: "h", title: "歷史書", categories: ["History"] },
+      { id: "f", title: "小說書", categories: ["Fiction"] },
+      { id: "c", title: "自訂書", categories: ["我的最愛"] },
+    ]);
+    await page.getByRole("button", { name: /我的書櫃/ }).click();
+    await page.getByRole("button", { name: "全部", exact: true }).click();
+    const headings = () => page.locator("h2.cat-group__title").allTextContents();
+    expect(await headings()).toEqual(["小說", "歷史", "我的最愛"].sort((a, b) => a.localeCompare(b, "zh-Hant")));
+
+    await page.getByRole("button", { name: "調整類別順序" }).click();
+    const dialog = page.getByRole("dialog", { name: "調整類別順序" });
+    const labels = () => dialog.locator(".cat-order__label").allTextContents();
+    const before = await labels();
+    // 用箭頭把最後一個移到最前面
+    const last = before[before.length - 1];
+    await dialog.getByRole("button", { name: `「${last}」往上移` }).click();
+    await dialog.getByRole("button", { name: `「${last}」往上移` }).click();
+    expect((await labels())[0]).toBe(last);
+
+    // 拖曳：把第一個的把手拖到第三列
+    const handle = dialog.getByRole("img", { name: new RegExp(`拖曳調整「${last}」`) });
+    const rows = dialog.locator(".cat-order__item");
+    const hb = (await handle.boundingBox())!;
+    const target = (await rows.nth(2).boundingBox())!;
+    await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(hb.x + hb.width / 2, target.y + target.height / 2, { steps: 5 });
+    await page.mouse.up();
+    expect((await labels())[2]).toBe(last);
+
+    const chosen = await labels();
+    await dialog.getByRole("button", { name: "儲存" }).click();
+    expect(await headings()).toEqual(chosen);
+
+    await page.reload();
+    await page.getByRole("button", { name: /我的書櫃/ }).click();
+    await page.getByRole("button", { name: "全部", exact: true }).click();
+    expect(await headings()).toEqual(chosen);
+  });
+
   test("手機版：類別 h2 顯示在每組上方，不顯示右側選單", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 800 });
     await seedLibrary(page, [

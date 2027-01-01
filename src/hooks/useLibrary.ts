@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { insertAt } from "../utils/library";
+import { applyCategoryOrder, insertAt } from "../utils/library";
 import type { BookSummary, LibraryBook, ReadingStatus } from "../types/book";
 
 const STORAGE_KEY = "reading-log:library";
@@ -92,6 +92,10 @@ export function useLibrary() {
     [],
   );
 
+  const setCategoryOrder = useCallback((labels: string[]) => {
+    setLibrary((prev) => applyCategoryOrder(prev, labels));
+  }, []);
+
   /** 合併匯入的書；id 已存在的書保留目前的內容，不覆蓋。 */
   const importBooks = useCallback((books: LibraryBook[]) => {
     setLibrary((prev) => {
@@ -115,6 +119,7 @@ export function useLibrary() {
     setFinishedAt,
     setCover,
     setInfo,
+    setCategoryOrder,
     importBooks,
     replaceLibrary,
   };

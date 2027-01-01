@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import CategoryOrderEditor from "./CategoryOrderEditor";
 import { UNCATEGORIZED } from "../utils/category";
 import { groupByCategory } from "../utils/library";
 import type { LibraryBook } from "../types/book";
@@ -7,10 +8,12 @@ import type { LibraryBook } from "../types/book";
 interface Props {
   books: LibraryBook[];
   renderBook: (book: LibraryBook) => ReactNode;
+  /** 只有書櫃主人才有：可以調整類別順序。 */
+  reorder?: { labels: string[]; onSave: (labels: string[]) => void };
 }
 
 /** 依類別分組顯示書櫃：每組上方是置中的類別 h2；電腦版右邊有類別選單、手機版有右下角浮動按鈕，點了會捲到該類別。 */
-export default function CategoryGroups({ books, renderBook }: Props) {
+export default function CategoryGroups({ books, renderBook, reorder }: Props) {
   const groups = groupByCategory(books);
   const [open, setOpen] = useState(false);
   const fabRef = useRef<HTMLDivElement>(null);
@@ -43,6 +46,11 @@ export default function CategoryGroups({ books, renderBook }: Props) {
   return (
     <div className="cat-layout">
       <div className="cat-groups">
+        {reorder && reorder.labels.length > 1 && (
+          <div className="cat-reorder">
+            <CategoryOrderEditor labels={reorder.labels} onSave={reorder.onSave} />
+          </div>
+        )}
         {groups.map((g, i) => (
           <section key={g.label} id={`cat-${i}`} className="cat-group" aria-labelledby={`cat-${i}-title`}>
             <h2 id={`cat-${i}-title`} className="cat-group__title">
@@ -83,6 +91,7 @@ export default function CategoryGroups({ books, renderBook }: Props) {
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
               <path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
             </svg>
+            <span>類別</span>
           </button>
         </div>
       )}

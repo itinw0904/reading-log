@@ -99,6 +99,19 @@ test.describe("瀏覽模式", () => {
     await expect(page.getByText("手動新增")).toHaveCount(0);
   });
 
+  test("手機版讀者畫面也有「類別」浮動按鈕，點了可以跳到該類別", async ({ page }) => {
+    await mockNetwork(page);
+    await mockPublicLibrary(page, [
+      publicBook("a", "歷史書", { categories: ["History"], status: "done", finishedAt: "2026-03-05T04:00:00.000Z" }),
+      publicBook("b", "小說書", { categories: ["Fiction"], status: "done", finishedAt: "2026-03-04T04:00:00.000Z" }),
+    ]);
+    await page.setViewportSize({ width: 390, height: 780 });
+    await page.goto("/?view=yiting");
+    await page.getByRole("button", { name: "類別選單" }).click();
+    await page.getByRole("list", { name: "跳到類別" }).getByRole("button", { name: /^小說/ }).click();
+    await expect(page.getByRole("heading", { name: "小說", level: 2 })).toBeInViewport();
+  });
+
   test("電腦版標題、分類與搜尋框置中，搜尋框提示不含「心得」", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await mockNetwork(page);

@@ -75,20 +75,45 @@ export interface CategoryGroup {
   books: LibraryBook[];
 }
 
-/** 依類別分組：類別依筆畫／字母排序，「未分類」放最後；組內維持傳進來的順序。 */
+/** 依類別分組：有排過順序的依順序，其餘依筆畫／字母，「未分類」放最後；組內維持傳進來的順序。 */
 export function groupByCategory(books: LibraryBook[]): CategoryGroup[] {
   const map = new Map<string, LibraryBook[]>();
   for (const b of books) {
     const label = bookCategory(b) ?? UNCATEGORIZED;
     map.set(label, [...(map.get(label) ?? []), b]);
   }
+  const rankOf = (list: LibraryBook[]) => {
+    const ranks = list.map((b) => b.categoryRank).filter((r): r is number => r !== undefined);
+    return ranks.length > 0 ? Math.min(...ranks) : undefined;
+  };
   return [...map.entries()]
-    .sort(([a], [b]) => {
-      if (a === UNCATEGORIZED) return 1;
-      if (b === UNCATEGORIZED) return -1;
-      return a.localeCompare(b, "zh-Hant");
+    .map(([label, list]) => ({ label, books: list, rank: rankOf(list) }))
+    .sort((a, b) => {
+      if (a.label === UNCATEGORIZED) return 1;
+      if (b.label === UNCATEGORIZED) return -1;
+      if (a.rank !== undefined && b.rank !== undefined) return a.rank - b.rank || a.label.localeCompare(b.label, "zh-Hant");
+      if (a.rank !== undefined) return -1;
+      if (b.rank !== undefined) return 1;
+      return a.label.localeCompare(b.label, "zh-Hant");
     })
-    .map(([label, list]) => ({ label, books: list }));
+    .map(({ label, books: list }) => ({ label, books: list }));
+}
+
+/** 書櫃目前的類別順序（不含「未分類」）。 */
+export function categoryOrder(library: LibraryBook[]): string[] {
+  return groupByCategory(library)
+    .map((g) => g.label)
+    .filter((l) => l !== UNCATEGORIZED);
+}
+
+/** 依給定的類別順序，把每本書的 categoryRank 設好；沒變的書維持原物件。 */
+export function applyCategoryOrder(library: LibraryBook[], labels: string[]): LibraryBook[] {
+  return library.map((b) => {
+    const label = bookCategory(b);
+    const rank = label === undefined ? -1 : labels.indexOf(label);
+    if (rank < 0 || b.categoryRank === rank) return b;
+    return { ...b, categoryRank: rank };
+  });
 }
 
 /** 書櫃裡用過的類別（輸入時當建議清單），用得多的排前面。 */
