@@ -22,7 +22,7 @@ import type { LibraryBook } from "../types/book";
 // 提示框裡的「本數」文字用深灰（預設會跟長條同色，螢光綠太淺看不清楚）
 const TEXT_GRAY = "#57595b";
 
-const COLORS = ["#7c7287", "#9dc0bc", "#b2edc5", "#d6fb61", "#c1fff2"];
+const COLORS = ["#355691", "#9dc0bc", "#b2edc5", "#baffdf", "#c1fff2", "#d6fb61"];
 
 // 圓餅是圓的，最後一片會接到第一片；顏色循環時避免兩者同色
 function sliceColor(i: number, total: number): string {
