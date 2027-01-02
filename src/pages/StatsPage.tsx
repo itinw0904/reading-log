@@ -22,7 +22,14 @@ import type { LibraryBook } from "../types/book";
 // 提示框裡的「本數」文字用深灰（預設會跟長條同色，螢光綠太淺看不清楚）
 const TEXT_GRAY = "#57595b";
 
-const COLORS = ["#fbfdd8", "#cfd661", "#53a2c7", "#324e90", "#e3e89a", "#8fc0d9"];
+const COLORS = ["#7c7287", "#9dc0bc", "#b2edc5", "#d6fb61", "#c1fff2"];
+
+// 圓餅是圓的，最後一片會接到第一片；顏色循環時避免兩者同色
+function sliceColor(i: number, total: number): string {
+  const c = COLORS[i % COLORS.length];
+  if (total > 1 && i === total - 1 && i % COLORS.length === 0) return COLORS[1];
+  return c;
+}
 
 interface Props {
   library: LibraryBook[];
@@ -93,10 +100,11 @@ export default function StatsPage({ library }: Props) {
                 nameKey="name"
                 cy="42%"
                 outerRadius="70%"
-                stroke="none"
+                stroke="#fff"
+                strokeWidth={2}
               >
                 {categories.map((_, i) => (
-                  <Cell key={i} fill={COLORS[i % COLORS.length]} />
+                  <Cell key={i} fill={sliceColor(i, categories.length)} />
                 ))}
               </Pie>
               <Tooltip itemStyle={{ color: TEXT_GRAY }} />
