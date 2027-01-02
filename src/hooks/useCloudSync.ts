@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { LibraryBook } from "../types/book";
 import { supabase } from "../lib/supabase";
 import { sanitizeBooks } from "../utils/backup";
-import { makeBaseline, mergeWithRemote, type Baseline } from "../utils/sync";
+import { dropDeleted, makeBaseline, mergeWithRemote, type Baseline } from "../utils/sync";
 
 export type SyncStatus = "off" | "syncing" | "synced" | "error";
 
@@ -43,11 +43,13 @@ const serialize = (b: LibraryBook) => JSON.stringify(b);
  *   之後以雲端為準，但本機還沒上傳的新增、修改、移除會保留（例如移除後馬上關掉 App）。
  * - 書櫃變動時，和上次同步的內容比對，只上傳有差異的書、刪除被移除的書。
  * - 回到分頁時重新拉取，讓另一台裝置的修改出現。
+ * - 刪掉的書會在雲端留下紀錄（deleted_books），本機殘留的舊資料不會把它帶回來。
  */
 export function useCloudSync({ userId, library, replaceLibrary }: Options) {
   const [status, setStatus] = useState<SyncStatus>("off");
   const synced = useRef(new Map<string, string>()); // id -> 上次同步的內容
   const ready = useRef(false);
+  const tombstones = useRef(new Set<string>()); // 雲端記錄的「已刪除書籍」id
   const hadUser = useRef(false); // 這次開啟 App 後是否登入過（網頁剛載入時 userId 也是空的，不能當成登出）
   const libraryRef = useRef(library);
   const [tick, setTick] = useState(0); // 拉取完成後，觸發一次比對上傳
@@ -65,6 +67,10 @@ export function useCloudSync({ userId, library, replaceLibrary }: Options) {
         return;
       }
       const remote = sanitizeBooks((data ?? []).map((row) => row.data as unknown));
+      // 讀取已刪除的紀錄；資料表還沒建立時不影響其他功能
+      const { data: deletedRows, error: deletedError } = await supabase.from("deleted_books").select("id");
+      if (deletedError) console.warn("讀取已刪除書籍紀錄失敗：", deletedError.message);
+      tombstones.current = new Set((deletedRows ?? []).map((row) => String(row.id)));
       const local = libraryRef.current;
       const isFirstOnDevice = localStorage.getItem(SYNC_USER_KEY) !== uid;
 
@@ -80,6 +86,9 @@ export function useCloudSync({ userId, library, replaceLibrary }: Options) {
         const baseline = firstLoad ? loadBaseline(uid) : makeBaseline(synced.current);
         if (baseline) next = mergeWithRemote(remote, local, baseline);
       }
+
+      // 被刪過的書不能再回來（包含另一台裝置本機殘留的舊資料）
+      next = dropDeleted(next, tombstones.current);
 
       synced.current = new Map(remote.map((b) => [b.id, serialize(b)]));
       saveBaseline(uid, synced.current);
@@ -127,6 +136,13 @@ export function useCloudSync({ userId, library, replaceLibrary }: Options) {
       setStatus("syncing");
       const now = new Date().toISOString();
       if (upserts.length > 0) {
+        // 如果是把刪過的書又加回來（例如匯入備份），先取消「已刪除」的紀錄
+        const revived = upserts.map((b) => b.id).filter((id) => tombstones.current.has(id));
+        if (revived.length > 0) {
+          const { error } = await client.from("deleted_books").delete().in("id", revived);
+          if (error) console.warn("取消已刪除紀錄失敗：", error.message);
+          else revived.forEach((id) => tombstones.current.delete(id));
+        }
         const { error } = await client.from("books").upsert(
           upserts.map((b) => ({ user_id: userId, id: b.id, data: b, updated_at: now })),
           { onConflict: "user_id,id" }
@@ -135,6 +151,12 @@ export function useCloudSync({ userId, library, replaceLibrary }: Options) {
         upserts.forEach((b) => synced.current.set(b.id, serialize(b)));
       }
       if (deletes.length > 0) {
+        // 先記下「這些書被刪過」，再真的刪除
+        const { error: markError } = await client
+          .from("deleted_books")
+          .upsert(deletes.map((id) => ({ user_id: userId, id, deleted_at: now })), { onConflict: "user_id,id" });
+        if (markError) console.warn("記錄已刪除書籍失敗：", markError.message);
+        else deletes.forEach((id) => tombstones.current.add(id));
         const { error } = await client.from("books").delete().in("id", deletes);
         if (error) return setStatus("error");
         deletes.forEach((id) => synced.current.delete(id));

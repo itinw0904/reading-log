@@ -68,13 +68,13 @@
 | 登入 | Supabase Auth ＋ Google OAuth |
 | 部署 | Vercel（推到 main 後自動部署） |
 | 程式碼檢查 | ESLint、`tsc` 型別檢查 |
-| 測試與 CI | Vitest（85 個單元測試）、Playwright（43 個端對端測試＋9 個 axe 無障礙檢查）、GitHub Actions |
+| 測試與 CI | Vitest（88 個單元測試）、Playwright（43 個端對端測試＋9 個 axe 無障礙檢查）、GitHub Actions |
 
 ## 設計上的幾個選擇
 
 - **狀態集中管理**：書櫃資料由 `useLibrary` hook 統一管理（加入、改狀態、移除、更新心得與完讀日期），各頁面只接收資料和操作函式，資料同時寫入 LocalStorage。
 - **處理 API 的資料落差**：Google Books 對中文書的介紹是壓平成一行的純文字，所以寫了 `restoreBreaks` 用規則把段落還原成較易讀的樣子（屬於近似處理）；類型是英文分類，另外做了中文對照表，沒對到的保留原文。
-- **本機優先的雲端同步**：畫面永遠讀寫 LocalStorage，同步由 `useCloudSync` 在背後處理。書櫃變動時，和上次同步的內容比對，只上傳有差異的書、刪除被移除的書；回到分頁時重新拉取，讓另一台裝置的修改出現。帳號第一次在某台裝置登入時，本機與雲端合併，之後以雲端為準。
+- **本機優先的雲端同步**：畫面永遠讀寫 LocalStorage，同步由 `useCloudSync` 在背後處理。書櫃變動時，和上次同步的內容比對，只上傳有差異的書、刪除被移除的書；回到分頁時重新拉取，讓另一台裝置的修改出現。帳號第一次在某台裝置登入時，本機與雲端合併，之後以雲端為準。刪掉的書會在雲端記一筆（`deleted_books`），所以某台裝置本機殘留的舊資料，不會把已刪除的書又傳回來。
 - **資料權限**：每一列資料都帶 `user_id`，用 Postgres 的 Row Level Security 限制每個人只能讀寫自己的書櫃，規則寫在 `supabase/schema.sql`。前端只放可公開的 publishable key。
 - **匯入時驗證資料**：備份檔和雲端資料都是外部輸入，所以載入前會檢查必要欄位與狀態值、只保留已知欄位，格式不對的書會被丟掉，不會污染現有書櫃（見 `utils/backup.ts`）。
 - **資料來源標示**：API 取得的書籍資訊會標示「Google Books」並附連結，符合 Google 的使用規範。
@@ -117,7 +117,7 @@ npm run test:e2e  # 端對端測試（Playwright，會自動打包並啟動預�
 
 ### 設定雲端同步（選用）
 
-1. 在 [Supabase](https://supabase.com/) 建立專案，到 SQL Editor 執行 `supabase/schema.sql` 建立資料表與權限規則。
+1. 在 [Supabase](https://supabase.com/) 建立專案，到 SQL Editor 執行 `supabase/schema.sql` 建立資料表與權限規則，再執行 `supabase/migrations/` 裡的檔案（目前有 `deleted_books`，記錄被刪掉的書）。
 2. 到 Project Settings → API Keys，複製 Project URL 與 publishable key，填進 `.env.local`。
 3. 在 Google Cloud 建立 OAuth 用戶端（網頁應用程式），重新導向 URI 填 `https://你的專案.supabase.co/auth/v1/callback`。
 4. 在 Supabase 的 Authentication → Providers 開啟 Google，貼上用戶端 ID 與密鑰。
@@ -145,7 +145,8 @@ public/
 ├── sw.js                  離線快取（Service Worker）
 └── icons/                 App 圖示
 supabase/
-└── schema.sql    雲端資料表與權限規則
+├── schema.sql    雲端資料表與權限規則
+└── migrations/   之後新增的資料表（例如 deleted_books）
 ```
 
 ## 已知限制與之後想做的

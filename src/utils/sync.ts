@@ -41,3 +41,13 @@ export function mergeWithRemote(remote: LibraryBook[], local: LibraryBook[], bas
   }
   return merged;
 }
+
+/**
+ * 拿掉「已經被刪除過」的書。
+ * 雲端會記下每一本被刪掉的書（deleted_books）。如果某台裝置的本機還留著舊資料，
+ * 第一次登入或登出再登入時，那本書看起來像「本機新增」，會被傳回雲端；有了這份紀錄就能認出它。
+ */
+export function dropDeleted(books: LibraryBook[], deletedIds: ReadonlySet<string>): LibraryBook[] {
+  if (deletedIds.size === 0) return books;
+  return books.filter((b) => !deletedIds.has(b.id));
+}

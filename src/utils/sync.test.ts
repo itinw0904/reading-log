@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { LibraryBook } from "../types/book";
-import { fingerprint, mergeWithRemote, type Baseline } from "./sync";
+import { dropDeleted, fingerprint, mergeWithRemote, type Baseline } from "./sync";
 
 const book = (id: string, title = id): LibraryBook =>
   ({ id, title, authors: [], status: "want", addedAt: "2026-01-01", tags: [] }) as LibraryBook;
@@ -42,5 +42,27 @@ describe("mergeWithRemote", () => {
   it("沒有同步紀錄時，所有本機的書都視為本機新增", () => {
     const merged = mergeWithRemote([a], [b], {});
     expect(ids(merged)).toEqual(["b", "a"]);
+  });
+});
+
+describe("dropDeleted", () => {
+  const a = book("a");
+  const b = book("b");
+
+  it("沒有刪除紀錄時，原樣回傳", () => {
+    const list = [a, b];
+    expect(dropDeleted(list, new Set())).toBe(list);
+  });
+
+  it("拿掉被刪過的書，不影響其他書", () => {
+    expect(ids(dropDeleted([a, b], new Set(["b"])))).toEqual(["a"]);
+  });
+
+  it("第一次在這台裝置登入時，本機殘留的舊書不會被傳回雲端", () => {
+    const remote = [a];
+    const staleLocal = [a, b]; // b 已在別台裝置刪除，但這台本機還留著
+    const remoteIds = new Set(remote.map((x) => x.id));
+    const union = [...remote, ...staleLocal.filter((x) => !remoteIds.has(x.id))];
+    expect(ids(dropDeleted(union, new Set(["b"])))).toEqual(["a"]);
   });
 });
